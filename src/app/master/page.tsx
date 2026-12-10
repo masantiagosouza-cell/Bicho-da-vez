@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listTrips } from "@/lib/data";
+import { joinNames } from "@/lib/game";
 import { requireMaster } from "@/lib/auth";
 import { APP_NAME } from "@/lib/config";
 import { Card, Page, StatusChip } from "@/components/ui";
@@ -53,7 +54,7 @@ export default async function TripsPage() {
                     {t.status === "encerrada"
                       ? t.champions.length === 0
                         ? "sem pontuação"
-                        : `${t.champions.length > 1 ? "campeões" : "campeão"}: ${t.champions.join(", ")}`
+                        : `1º lugar: ${joinNames(t.champions)}`
                       : `${t.participants} ${t.participants === 1 ? "participante" : "participantes"}`}
                   </p>
                 </div>

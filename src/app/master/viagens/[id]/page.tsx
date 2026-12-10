@@ -46,6 +46,9 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
           <Link href={`/master/viagens/${trip.id}/participantes`} className={buttonClass("outlined", "px-3")}>
             Participantes
           </Link>
+          <Link href={`/master/viagens/${trip.id}/ranking`} className={buttonClass("outlined", "col-span-2 px-3")}>
+            {open ? "Ranking" : "Resultado final"}
+          </Link>
         </div>
       </Card>
 

@@ -40,6 +40,21 @@ export default async function DivesPage(props: PageProps<"/v/[code]/mergulhos">)
         </p>
       </header>
 
+      {locked && (
+        <Link
+          href={`/v/${trip.joinCode}/ranking`}
+          className="mt-5 flex items-center justify-between gap-3 rounded-3xl bg-primary px-5 py-4 text-on-primary"
+        >
+          <span>
+            <span className="block text-lg font-medium">A viagem foi encerrada</span>
+            <span className="opacity-90">Veja o pódio final e a sua posição.</span>
+          </span>
+          <span aria-hidden="true" className="text-2xl">
+            ›
+          </span>
+        </Link>
+      )}
+
       {!dive ? (
         <section className="mt-10 rounded-3xl bg-surface-container px-6 py-10 text-center">
           <h2 className="text-xl">Nenhum mergulho ainda</h2>

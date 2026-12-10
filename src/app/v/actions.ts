@@ -61,6 +61,7 @@ export async function joinTrip(code: string, _prev: JoinState, fd: FormData): Pr
 
   (await cookies()).set(participantCookie(trip.id), p.sessionToken, PARTICIPANT_COOKIE_OPTIONS);
   revalidatePath(`/master/viagens/${trip.id}`);
+  if (trip.status === "encerrada") redirect(`/v/${trip.joinCode}/ranking`);
   redirect(p.seenIntro ? `/v/${trip.joinCode}/mergulhos` : `/v/${trip.joinCode}/como-funciona`);
 }
 

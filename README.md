@@ -4,7 +4,7 @@ Jogo de avistamentos para viagens de mergulho. Em cada mergulho, o divemaster
 escolhe 3 cartas (comum, possível e rara), e quem avistar uma delas com a dupla
 marca no celular e soma pontos.
 
-> **Status:** etapas 1 e 2 de 4 prontas (painel do master; entrada e registro do participante).
+> **Status:** etapas 1 a 3 de 4 prontas (painel do master; participante; ranking e encerramento). Falta o PDF das cartas.
 
 ---
 
@@ -65,10 +65,12 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
 | Criou um mergulho por engano? | **Editar → Excluir mergulho**, também só enquanto ninguém marcou nada. Os seguintes são renumerados. |
 | Alguém sem celular? | **Participantes → Adicionar quem está sem celular**. Toque na pessoa para marcar os avistamentos por ela. |
 | Dois com o mesmo nome? | **Participantes →** toque em um deles → **Renomear** (ex.: "Ana Pereira S."). |
-| No ônibus de volta | **Encerrar viagem**. O ranking congela. Dá para **Reabrir** para corrigir algo. |
+| No ônibus de volta | **Encerrar viagem**. O ranking congela e todos veem o pódio final. Abra **Resultado final** no painel para anunciar. Dá para **Reabrir** para corrigir algo. |
 
 - A mesma criatura pode aparecer em vários mergulhos da viagem. A etiqueta
   "Usado no Mergulho N" é só um lembrete.
+- Desempate: mais pontos; depois, mais raros. Persistindo o empate, os
+  empatados dividem a posição (e o degrau do pódio) e todos vencem.
 - Os participantes não precisam recarregar a tela: as cartas novas e o ranking
   aparecem sozinhos em até ~15 segundos (ou na hora, ao voltar para o app).
 - Trocou de celular? O participante entra de novo com o mesmo nome e sobrenome

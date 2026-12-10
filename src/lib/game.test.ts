@@ -48,3 +48,35 @@ describe("computeRanking", () => {
     expect(winners(computeRanking([p(1), p(2)]))).toEqual([]);
   });
 });
+
+import { joinNames, podiumSteps } from "./game";
+
+describe("podiumSteps", () => {
+  it("monta os 3 degraus", () => {
+    const r = computeRanking([p(1, "rara", "rara"), p(2, "rara"), p(3, "possivel"), p(4, "comum")]);
+    expect(podiumSteps(r).map((s) => [s.position, s.rows.map((x) => x.participantId)])).toEqual([
+      [1, [1]],
+      [2, [2]],
+      [3, [3]],
+    ]);
+  });
+  it("empatados dividem o degrau e o seguinte pula", () => {
+    const r = computeRanking([p(1, "rara"), p(2, "rara"), p(3, "comum")]);
+    expect(podiumSteps(r).map((s) => [s.position, s.rows.length])).toEqual([
+      [1, 2],
+      [3, 1],
+    ]);
+  });
+  it("quem não pontuou não sobe ao pódio", () => {
+    const r = computeRanking([p(1, "comum"), p(2), p(3)]);
+    expect(podiumSteps(r).map((s) => s.position)).toEqual([1]);
+  });
+});
+
+describe("joinNames", () => {
+  it("junta nomes em português", () => {
+    expect(joinNames(["Ana"])).toBe("Ana");
+    expect(joinNames(["Ana", "Bia"])).toBe("Ana e Bia");
+    expect(joinNames(["Ana", "Bia", "Caio"])).toBe("Ana, Bia e Caio");
+  });
+});

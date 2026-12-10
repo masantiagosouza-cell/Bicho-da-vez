@@ -82,7 +82,7 @@ export function computeRanking(inputs: RankInput[]): RankRow[] {
 }
 
 /** Vencedores: todos na posição 1, desde que alguém tenha pontuado. */
-export function winners(ranking: RankRow[]): RankRow[] {
+export function winners<T extends RankRow>(ranking: T[]): T[] {
   return ranking.filter((r) => r.position === 1 && r.points > 0);
 }
 
@@ -92,4 +92,21 @@ const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export function makeJoinCode(length = 6): string {
   const bytes = crypto.getRandomValues(new Uint8Array(length));
   return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
+}
+
+/**
+ * Degraus do pódio: as posições 1, 2 e 3 de quem pontuou. Empatados dividem
+ * o mesmo degrau (ex.: posições 1, 1, 3 → degrau 1 com dois, degrau 3 com um;
+ * o degrau 2 fica vazio, como numa competição).
+ */
+export function podiumSteps<T extends RankRow>(ranking: T[]): { position: 1 | 2 | 3; rows: T[] }[] {
+  return ([1, 2, 3] as const)
+    .map((position) => ({ position, rows: ranking.filter((r) => r.position === position && r.points > 0) }))
+    .filter((s) => s.rows.length > 0);
+}
+
+/** "Ana", "Ana e Bia", "Ana, Bia e Caio". */
+export function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`;
 }
