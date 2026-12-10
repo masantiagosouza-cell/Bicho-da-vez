@@ -15,6 +15,13 @@
       "when": 1796923865994,
       "tag": "0001_sessao_participante",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796931088962,
+      "tag": "0002_sobre_o_bicho",
+      "breakpoints": true
     }
   ]
 }

@@ -148,12 +148,12 @@ export function CreatureForm({ creature, usage }: { creature: Creature | null; u
         </fieldset>
 
         <TextField
-          label="Dica (opcional)"
+          label="Sobre o bicho"
           name="tip"
           defaultValue={creature?.tip ?? ""}
-          maxLength={120}
+          maxLength={220}
           multiline
-          hint="Aparece na carta. Ex.: procure olhos na areia."
+          hint="2 ou 3 frases que aparecem na carta impressa: como ele é e onde procurar."
         />
 
         <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-2xl bg-surface-container px-4 py-3">

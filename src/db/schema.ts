@@ -26,6 +26,7 @@ export const creatures = pgTable("creature", {
   commonName: text("common_name").notNull(),
   scientificName: text("scientific_name"),
   category: categoryEnum("category").notNull(),
+  /** "Sobre o bicho": texto curto da carta impressa (coluna antiga "tip"). */
   tip: text("tip"),
   active: boolean("active").notNull().default(true),
   hasPhoto: boolean("has_photo").notNull().default(false),

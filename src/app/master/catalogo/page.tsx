@@ -32,7 +32,7 @@ export default async function CatalogPage() {
           Imprimir cartas
         </h2>
         <p className="text-sm text-on-surface-variant">
-          PDF em A4, 9 cartas de 63 × 88 mm por folha, com marcas de corte. Imprima em tamanho real (100%), sem
+          PDF em A4, 4 cartas de 92 × 128 mm por folha, com marcas de corte. Imprima em tamanho real (100%), sem
           “ajustar à página”. Só entram as criaturas ativas.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">

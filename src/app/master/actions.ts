@@ -217,7 +217,7 @@ export async function saveCreature(_prev: FormState, fd: FormData): Promise<Form
 
   if (!commonName) return { error: "Informe o nome comum." };
   if (!CATEGORIES.includes(category)) return { error: "Escolha a categoria." };
-  if (tip && tip.length > 120) return { error: "A dica deve ter no máximo 120 caracteres." };
+  if (tip && tip.length > 220) return { error: "O texto “Sobre o bicho” deve ter no máximo 220 caracteres." };
 
   let photoData: { data: Buffer; mime: string; width: number; height: number } | null = null;
   if (photo instanceof File && photo.size > 0) {

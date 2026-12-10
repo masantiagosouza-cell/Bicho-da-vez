@@ -24,16 +24,19 @@ import { APP_NAME } from "./config";
 import { CATEGORY_LABEL, SLOT_POINTS } from "./game";
 
 /*
- * Cartas para impressão: A4, cartas de 63 × 88 mm (baralho), 3 × 3 por folha,
- * 3 mm entre cartas e marcas de corte nas margens. Mesmo visual da carta no app.
+ * Cartas para impressão: A4 com 4 cartas de 92 × 128 mm (2 × 2), foto de
+ * ponta a ponta no topo e marcas de corte nas margens. A foto e a faixa de
+ * baixo passam 3 mm da linha de corte ("sangria"): o corte nunca deixa
+ * filete branco.
  */
 
 const MM = 72 / 25.4;
 const A4 = { w: 210, h: 297 };
-const CARD = { w: 63, h: 88 };
-const GAP = 3;
-const COLS = 3;
-const ROWS = 3;
+const CARD = { w: 92, h: 128 };
+const BLEED = 3;
+const GAP = 2 * BLEED;
+const COLS = 2;
+const ROWS = 2;
 const GRID = { w: COLS * CARD.w + (COLS - 1) * GAP, h: ROWS * CARD.h + (ROWS - 1) * GAP };
 const MARGIN = { x: (A4.w - GRID.w) / 2, y: (A4.h - GRID.h) / 2 };
 
@@ -45,12 +48,15 @@ const C = {
   primary: hex("#00658F"),
   outline: hex("#C1C7CE"),
   star: hex("#B58100"),
-  tipBg: hex("#EEF2F7"),
   chipBg: { comum: hex("#D3E5F0"), possivel: hex("#FFE7B0"), rara: hex("#FFDAD3") } as Record<Category, ReturnType<typeof rgb>>,
   chipFg: { comum: hex("#0B4A63"), possivel: hex("#5C4300"), rara: hex("#8A2A14") } as Record<Category, ReturnType<typeof rgb>>,
   photoBg: { comum: hex("#DDE8EF"), possivel: hex("#F1E6D1"), rara: hex("#F5DBD6") } as Record<Category, ReturnType<typeof rgb>>,
-  border: { comum: hex("#C1C7CE"), possivel: hex("#C1C7CE"), rara: hex("#E8A396") } as Record<Category, ReturnType<typeof rgb>>,
+  strip: { comum: hex("#9CC3D9"), possivel: hex("#F2C75C"), rara: hex("#E8A396") } as Record<Category, ReturnType<typeof rgb>>,
 };
+
+/** Altura visível da foto e da faixa de baixo, em mm. */
+const PHOTO_H = 74;
+const STRIP_H = 3;
 
 const STAR_PATH =
   "M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.3 6.37L12 16.98 6.28 20.22l1.3-6.37L2.8 9.45l6.45-.75z";
@@ -164,29 +170,16 @@ type PhotoImg = Awaited<ReturnType<PDFDocument["embedJpg"]>>;
 
 function drawCard(pen: Pen, c: Creature, f: Fonts, photo: PhotoImg | null) {
   const cat = c.category;
-  const P = 3.7; // margem interna
+  const P = 5; // margem do texto
   const inner = CARD.w - 2 * P;
 
-  pen.roundRect(0, 0, CARD.w, CARD.h, 3, hex("#FFFFFF"), C.border[cat], cat === "rara" ? 0.6 : 0.3);
-
-  // Chip da categoria + estrelas
-  const label = CATEGORY_LABEL[cat];
-  const chipPt = 8;
-  const chipW = widthMm(label, f.medium, chipPt) + 4;
-  pen.roundRect(P, P, chipW, 5.2, 1.6, C.chipBg[cat]);
-  pen.text(label, P + 2, P + 3.75, f.medium, chipPt, C.chipFg[cat]);
-  const n = SLOT_POINTS[cat];
-  const s = 4.4;
-  for (let i = 0; i < n; i++) pen.star(CARD.w - P - (n - i) * s - (n - 1 - i) * 0.4, P + 0.4, s);
-
-  // Foto
-  const ph = { x: P, y: 9.8, w: inner, h: 31.5, r: 2 };
-  pen.roundRect(ph.x, ph.y, ph.w, ph.h, ph.r, C.photoBg[cat]);
+  // Foto de ponta a ponta, com sangria no topo e nas laterais
+  const ph = { x: -BLEED, y: -BLEED, w: CARD.w + 2 * BLEED, h: PHOTO_H + BLEED };
+  pen.roundRect(ph.x, ph.y, ph.w, ph.h, 0, C.photoBg[cat]);
   if (photo) {
     const scale = Math.max(ph.w / photo.width, ph.h / photo.height);
     const w = photo.width * scale, h = photo.height * scale;
-    pen.clipRoundRect(ph.x, ph.y, ph.w, ph.h, ph.r);
-    // drawImage usa o canto inferior esquerdo
+    pen.clipRoundRect(ph.x, ph.y, ph.w, ph.h, 0);
     pen.page.drawImage(photo, {
       x: pen.X(ph.x + (ph.w - w) / 2),
       y: pen.Y(ph.y + (ph.h + h) / 2),
@@ -196,48 +189,55 @@ function drawCard(pen: Pen, c: Creature, f: Fonts, photo: PhotoImg | null) {
     pen.restore();
   } else {
     const t = "Foto da criatura";
-    pen.text(t, ph.x + (ph.w - widthMm(t, f.regular, 8)) / 2, ph.y + ph.h / 2 + 1, f.regular, 8, C.textVariant);
+    pen.text(t, (CARD.w - widthMm(t, f.regular, 11)) / 2, PHOTO_H / 2 + 1.5, f.regular, 11, C.textVariant);
   }
 
-  // Nome comum (até 2 linhas) e científico (até 2 linhas, itálico)
-  let y = ph.y + ph.h + 3;
-  const name = fit(c.commonName, f.bold, 15, 11, inner, 2);
+  // Categoria (canto esquerdo) e estrelas (canto direito) sobre a foto
+  const label = CATEGORY_LABEL[cat];
+  const chipPt = 11;
+  const chipW = widthMm(label, f.medium, chipPt) + 6;
+  pen.roundRect(4, 4, chipW, 7.4, 2.2, C.chipBg[cat]);
+  pen.text(label, 7, 9.15, f.medium, chipPt, C.chipFg[cat]);
+  const n = SLOT_POINTS[cat];
+  const s = 6;
+  const pillW = n * s + (n - 1) * 0.6 + 4;
+  pen.roundRect(CARD.w - 4 - pillW, 4, pillW, 7.4, 3.7, hex("#FFFFFF"));
+  for (let i = 0; i < n; i++) pen.star(CARD.w - 4 - pillW + 2 + i * (s + 0.6), 4.7, s);
+
+  // Nome comum e científico
+  let y = PHOTO_H + 4;
+  const name = fit(c.commonName, f.bold, 22, 15, inner, 2);
   for (const line of name.lines) {
-    y += name.size * 0.36; // ~altura da linha em mm
+    y += name.size * 0.36;
     pen.text(line, P, y, f.bold, name.size, C.text);
-    y += 0.9;
+    y += 1.4;
   }
   if (c.scientificName) {
-    const sci = fit(c.scientificName, f.italic, 8.5, 7, inner, 2);
+    const sci = fit(c.scientificName, f.italic, 12, 9, inner, 2);
     y += 0.6;
     for (const line of sci.lines) {
-      y += sci.size * 0.38;
+      y += sci.size * 0.4;
       pen.text(line, P, y, f.italic, sci.size, C.textVariant);
     }
   }
 
-  // Dica
+  // Sobre o bicho
   if (c.tip) {
-    const footerTop = CARD.h - P - 5;
-    const tipPt = 7.5;
-    const lineH = tipPt * 0.42;
-    const maxLines = Math.max(1, Math.floor((footerTop - (y + 2.5) - 3.6) / lineH));
-    const tip = fit(`Dica: ${c.tip}`, f.regular, tipPt, 6.5, inner - 4, Math.min(4, maxLines));
-    const boxH = tip.lines.length * tip.size * 0.42 + 3.2;
-    const top = y + 2.5;
-    pen.roundRect(P, top, inner, boxH, 1.8, C.tipBg);
-    let ty = top + 1.4;
-    for (const line of tip.lines) {
-      ty += tip.size * 0.42;
-      pen.text(line, P + 2, ty - 0.5, f.regular, tip.size, C.textVariant);
+    const bottom = CARD.h - STRIP_H - 3;
+    const pt = 11;
+    const lineH = pt * 0.46;
+    const top = y + 4;
+    const maxLines = Math.max(1, Math.floor((bottom - top) / lineH));
+    const about = fit(c.tip, f.regular, pt, 8.5, inner, maxLines);
+    let ty = top;
+    for (const line of about.lines) {
+      ty += about.size * 0.46;
+      pen.text(line, P, ty - 1, f.regular, about.size, C.text);
     }
   }
 
-  // Rodapé
-  const fy = CARD.h - P - 0.6;
-  pen.text(APP_NAME, P, fy, f.medium, 8.5, C.primary);
-  const pts = `${n} ${n === 1 ? "ponto" : "pontos"}`;
-  pen.text(pts, CARD.w - P - widthMm(pts, f.bold, 8.5), fy, f.bold, 8.5, C.text);
+  // Faixa da cor da categoria no pé da carta (com sangria)
+  pen.roundRect(-BLEED, CARD.h - STRIP_H, CARD.w + 2 * BLEED, STRIP_H + BLEED, 0, C.strip[cat]);
 }
 
 function drawCropMarks(page: PDFPage, rows: number) {
@@ -245,20 +245,20 @@ function drawCropMarks(page: PDFPage, rows: number) {
   const th = 0.25;
   const line = (x1: number, y1: number, x2: number, y2: number) =>
     page.drawLine({ start: { x: x1 * MM, y: (A4.h - y1) * MM }, end: { x: x2 * MM, y: (A4.h - y2) * MM }, thickness: th, color });
-  const len = Math.min(5, MARGIN.x - 1.5);
+  const len = Math.min(5, MARGIN.x - BLEED - 2);
   const xs: number[] = [];
   const ys: number[] = [];
   for (let i = 0; i < COLS; i++) xs.push(MARGIN.x + i * (CARD.w + GAP), MARGIN.x + i * (CARD.w + GAP) + CARD.w);
   for (let j = 0; j < rows; j++) ys.push(MARGIN.y + j * (CARD.h + GAP), MARGIN.y + j * (CARD.h + GAP) + CARD.h);
   const bottom = MARGIN.y + rows * CARD.h + (rows - 1) * GAP;
-  const vLen = Math.min(6, MARGIN.y - 2);
+  const vLen = Math.min(6, MARGIN.y - BLEED - 3);
   for (const x of xs) {
-    line(x, MARGIN.y - 1, x, MARGIN.y - 1 - vLen);
-    line(x, bottom + 1, x, bottom + 1 + vLen);
+    line(x, MARGIN.y - BLEED - 1, x, MARGIN.y - BLEED - 1 - vLen);
+    line(x, bottom + BLEED + 1, x, bottom + BLEED + 1 + vLen);
   }
   for (const y of ys) {
-    line(MARGIN.x - 1, y, MARGIN.x - 1 - len, y);
-    line(MARGIN.x + GRID.w + 1, y, MARGIN.x + GRID.w + 1 + len, y);
+    line(MARGIN.x - BLEED - 1, y, MARGIN.x - BLEED - 1 - len, y);
+    line(MARGIN.x + GRID.w + BLEED + 1, y, MARGIN.x + GRID.w + BLEED + 1 + len, y);
   }
 }
 
@@ -269,7 +269,7 @@ async function loadPhotos(doc: PDFDocument, ids: number[]) {
   const rows = await db.select().from(creaturePhotos).where(inArray(creaturePhotos.creatureId, ids));
   for (const r of rows) {
     try {
-      const jpg = await sharp(r.data).rotate().resize({ width: 760, height: 760, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+      const jpg = await sharp(r.data).rotate().resize({ width: 1000, height: 1000, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
       map.set(r.creatureId, await doc.embedJpg(jpg));
     } catch {
       // foto ilegível: a carta sai com o placeholder
@@ -291,7 +291,6 @@ export async function buildCardsPdf(creatureList: Creature[], title: string): Pr
   for (let pi = 0; pi < pages; pi++) {
     const page = doc.addPage([A4.w * MM, A4.h * MM]);
     const onPage = creatureList.slice(pi * perPage, (pi + 1) * perPage);
-    drawCropMarks(page, Math.ceil(onPage.length / COLS));
     const note = `${title} · folha ${pi + 1} de ${pages} · imprima em tamanho real (100%) e corte nas marcas`;
     page.drawText(note, {
       x: MARGIN.x * MM,
@@ -306,6 +305,7 @@ export async function buildCardsPdf(creatureList: Creature[], title: string): Pr
       const pen = new Pen(page, MARGIN.x + col * (CARD.w + GAP), MARGIN.y + row * (CARD.h + GAP));
       drawCard(pen, c, fonts, photos.get(c.id) ?? null);
     });
+    drawCropMarks(page, Math.ceil(onPage.length / COLS));
   }
   return doc.save();
 }
