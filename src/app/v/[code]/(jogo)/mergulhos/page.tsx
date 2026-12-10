@@ -29,7 +29,7 @@ export default async function DivesPage(props: PageProps<"/v/[code]/mergulhos">)
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium uppercase tracking-wider text-on-surface-variant">{trip.name}</p>
-          <h1 className="text-3xl">{APP_NAME}</h1>
+          <h1 className="text-3xl">Mergulhos</h1>
         </div>
         <p
           className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary-container px-4 py-2 text-lg font-medium text-on-primary-container"

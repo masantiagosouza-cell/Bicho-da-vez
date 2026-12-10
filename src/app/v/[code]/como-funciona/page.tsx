@@ -2,6 +2,7 @@ import { requireParticipant } from "@/lib/participant";
 import { APP_NAME } from "@/lib/config";
 import { Button } from "@/components/ui";
 import { Check, Users, Waves } from "@/components/icons";
+import { Logo } from "@/components/brand/logo";
 import { finishIntro } from "../../actions";
 
 export const metadata = { title: `Como funciona · ${APP_NAME}` };
@@ -17,8 +18,9 @@ export default async function HowItWorks(props: PageProps<"/v/[code]/como-funcio
   const { participant } = await requireParticipant(code);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-6 pb-8 pt-14">
-      <p className="text-sm font-medium uppercase tracking-wider text-on-surface-variant">Olá, {participant.firstName}</p>
+    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-6 pb-8 pt-8">
+      <Logo icon={44} text="text-2xl" />
+      <p className="mt-8 text-sm font-medium uppercase tracking-wider text-on-surface-variant">Olá, {participant.firstName}</p>
       <h1 className="mt-1 text-3xl">Como funciona</h1>
       <ol className="mt-8 flex flex-col gap-6">
         {STEPS.map(({ icon: Icon, title, text }, i) => (

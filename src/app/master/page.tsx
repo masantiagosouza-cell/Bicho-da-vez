@@ -17,10 +17,7 @@ export default async function TripsPage() {
   return (
     <Page>
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium uppercase tracking-wider text-on-surface-variant">Painel do divemaster</p>
-          <h1 className="text-3xl">Viagens</h1>
-        </div>
+        <h1 className="text-3xl">Viagens</h1>
         <div className="flex items-center">
           <Link
             href="/master/catalogo"

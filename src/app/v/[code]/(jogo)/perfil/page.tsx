@@ -13,7 +13,7 @@ export default async function ProfilePage(props: PageProps<"/v/[code]/perfil">) 
   const { trip, participant } = await requireParticipant(code);
 
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col items-center px-5 pt-10 text-center">
+    <main className="mx-auto flex w-full max-w-lg flex-col items-center px-5 pt-6 text-center">
       <Avatar seed={participant.avatarSeed} size={120} />
       <form action={changeAvatar.bind(null, trip.joinCode)}>
         <button
