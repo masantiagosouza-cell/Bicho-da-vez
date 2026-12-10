@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-sans: var(--font-roboto), system-ui, sans-serif;
+
+  /* Material 3, semente azul-oceano #00658F */
+  --color-primary: #00658f;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #c7e7ff;
+  --color-on-primary-container: #001e2e;
+  --color-surface: #f7f9fc;
+  --color-surface-container: #eceff3;
+  --color-surface-container-high: #e6e8ec;
+  --color-surface-card: #ffffff;
+  --color-on-surface: #181c20;
+  --color-on-surface-variant: #41484d;
+  --color-outline: #71787e;
+  --color-outline-variant: #c1c7ce;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-success-container: #cdebd6;
+  --color-on-success-container: #0b3d1e;
+
+  /* Categorias */
+  --color-comum-bg: #d3e5f0;
+  --color-comum-fg: #0b4a63;
+  --color-comum-photo: #dde8ef;
+  --color-possivel-bg: #ffe7b0;
+  --color-possivel-fg: #5c4300;
+  --color-possivel-photo: #f1e6d1;
+  --color-rara-bg: #ffdad3;
+  --color-rara-fg: #8a2a14;
+  --color-rara-photo: #f5dbd6;
+  --color-rara-border: #e8a396;
+  --color-star: #b58100;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Folha inferior (bottom sheet) feita com <dialog> */
+dialog.sheet {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 32rem;
+  max-height: 88dvh;
+  border-radius: 1.75rem 1.75rem 0 0;
+  padding: 0;
+  background: var(--color-surface-card);
+  color: var(--color-on-surface);
+}
+dialog.sheet::backdrop {
+  background: rgb(24 28 32 / 0.35);
+}
+dialog.sheet[open] {
+  animation: sheet-up 180ms ease-out;
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet[open] {
+    animation: none;
+  }
 }

@@ -1,0 +1,133 @@
+import "server-only";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { db } from "@/db";
+import { creatures, dives, diveSites, participants, sightings, trips, type Category } from "@/db/schema";
+import { computeRanking, shortName, winners } from "./game";
+
+export async function listTrips() {
+  const rows = await db
+    .select({
+      id: trips.id,
+      name: trips.name,
+      status: trips.status,
+      createdAt: trips.createdAt,
+      dives: sql<number>`(select count(*)::int from dive d where d.trip_id = "trip"."id")`,
+      participants: sql<number>`(select count(*)::int from participant p where p.trip_id = "trip"."id")`,
+    })
+    .from(trips)
+    .orderBy(sql`${trips.status} = 'encerrada'`, desc(trips.createdAt));
+
+  const closedIds = rows.filter((r) => r.status === "encerrada").map((r) => r.id);
+  const champions = new Map<number, string[]>();
+  for (const id of closedIds) {
+    const r = await tripRanking(id);
+    champions.set(id, winners(r).map((w) => (r.find((x) => x.participantId === w.participantId)!).displayName));
+  }
+  return rows.map((r) => ({ ...r, champions: champions.get(r.id) ?? [] }));
+}
+
+export async function getTrip(id: number) {
+  const [trip] = await db.select().from(trips).where(eq(trips.id, id));
+  return trip ?? null;
+}
+
+export async function getTripByCode(code: string) {
+  const [trip] = await db.select().from(trips).where(eq(trips.joinCode, code.toUpperCase()));
+  return trip ?? null;
+}
+
+export type DiveView = Awaited<ReturnType<typeof listDives>>[number];
+
+/** Mergulhos da viagem, em ordem, com o ponto e as 3 criaturas. */
+export async function listDives(tripId: number) {
+  const rows = await db
+    .select({ dive: dives, siteName: diveSites.name })
+    .from(dives)
+    .innerJoin(diveSites, eq(diveSites.id, dives.siteId))
+    .where(eq(dives.tripId, tripId))
+    .orderBy(asc(dives.number));
+  const ids = [...new Set(rows.flatMap((r) => [r.dive.commonCreatureId, r.dive.possibleCreatureId, r.dive.rareCreatureId]))];
+  const cs = ids.length ? await db.select().from(creatures).where(inArray(creatures.id, ids)) : [];
+  const byId = new Map(cs.map((c) => [c.id, c]));
+  return rows.map(({ dive, siteName }) => ({
+    id: dive.id,
+    number: dive.number,
+    siteId: dive.siteId,
+    siteName,
+    cards: {
+      comum: byId.get(dive.commonCreatureId)!,
+      possivel: byId.get(dive.possibleCreatureId)!,
+      rara: byId.get(dive.rareCreatureId)!,
+    },
+  }));
+}
+
+export async function listSites() {
+  return db.select().from(diveSites).orderBy(asc(diveSites.name));
+}
+
+export async function listCreatures() {
+  return db.select().from(creatures).orderBy(asc(creatures.category), asc(creatures.commonName));
+}
+
+export async function getCreature(id: number) {
+  const [c] = await db.select().from(creatures).where(eq(creatures.id, id));
+  return c ?? null;
+}
+
+/** Em quantos mergulhos (de qualquer viagem) a criatura aparece. */
+export async function creatureUsageCount(id: number) {
+  const [{ n }] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(dives)
+    .where(sql`${dives.commonCreatureId} = ${id} or ${dives.possibleCreatureId} = ${id} or ${dives.rareCreatureId} = ${id}`);
+  return n;
+}
+
+export type RankingRow = Awaited<ReturnType<typeof tripRanking>>[number];
+
+/** Ranking da viagem: todos os participantes, inclusive quem está zerado. */
+export async function tripRanking(tripId: number) {
+  const ps = await db.select().from(participants).where(eq(participants.tripId, tripId));
+  const ss = ps.length
+    ? await db
+        .select({ participantId: sightings.participantId, slot: sightings.slot })
+        .from(sightings)
+        .innerJoin(dives, eq(dives.id, sightings.diveId))
+        .where(eq(dives.tripId, tripId))
+    : [];
+  const bySlot = new Map<number, { slot: Category }[]>();
+  for (const s of ss) {
+    if (!bySlot.has(s.participantId)) bySlot.set(s.participantId, []);
+    bySlot.get(s.participantId)!.push({ slot: s.slot });
+  }
+  const ranking = computeRanking(ps.map((p) => ({ participantId: p.id, sightings: bySlot.get(p.id) ?? [] })));
+  const byId = new Map(ps.map((p) => [p.id, p]));
+  return ranking.map((r) => {
+    const p = byId.get(r.participantId)!;
+    return {
+      ...r,
+      firstName: p.firstName,
+      lastName: p.lastName,
+      avatarSeed: p.avatarSeed,
+      displayName: shortName(p.firstName, p.lastName),
+    };
+  });
+}
+
+/** Quantas marcações existem em cada espaço de um mergulho. */
+export async function sightingCountsBySlot(diveId: number) {
+  const rows = await db
+    .select({ slot: sightings.slot, n: sql<number>`count(*)::int` })
+    .from(sightings)
+    .where(eq(sightings.diveId, diveId))
+    .groupBy(sightings.slot);
+  const out: Record<Category, number> = { comum: 0, possivel: 0, rara: 0 };
+  for (const r of rows) out[r.slot] = r.n;
+  return out;
+}
+
+export async function getDive(tripId: number, diveId: number) {
+  const [d] = await db.select().from(dives).where(and(eq(dives.id, diveId), eq(dives.tripId, tripId)));
+  return d ?? null;
+}

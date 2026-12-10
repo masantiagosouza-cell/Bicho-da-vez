@@ -1,0 +1,244 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { db } from "@/db";
+import { creaturePhotos, creatures, dives, diveSites, sightings, trips, type Category } from "@/db/schema";
+import { requireMaster } from "@/lib/auth";
+import { MASTER_COOKIE, masterToken } from "@/lib/master-token";
+import { CATEGORIES, CATEGORY_LABEL, CATEGORY_NOUN, cleanName, makeJoinCode } from "@/lib/game";
+import { creatureUsageCount, getTrip, sightingCountsBySlot } from "@/lib/data";
+
+export type FormState = { error?: string } | undefined;
+
+// ---------- Acesso ----------
+
+export async function login(_prev: FormState, fd: FormData): Promise<FormState> {
+  const password = String(fd.get("password") ?? "");
+  if (!process.env.MASTER_PASSWORD) return { error: "A senha do master não foi configurada no servidor." };
+  if (password !== process.env.MASTER_PASSWORD) return { error: "Senha incorreta." };
+  const store = await cookies();
+  store.set(MASTER_COOKIE, (await masterToken())!, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 180,
+  });
+  redirect("/master");
+}
+
+export async function logout() {
+  (await cookies()).delete(MASTER_COOKIE);
+  redirect("/master/login");
+}
+
+// ---------- Viagens ----------
+
+export async function createTrip(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireMaster();
+  const name = cleanName(String(fd.get("name") ?? ""));
+  if (!name) return { error: "Dê um nome para a viagem." };
+  if (name.length > 60) return { error: "Nome muito longo (máximo 60 caracteres)." };
+
+  let id: number | undefined;
+  for (let attempt = 0; attempt < 5 && !id; attempt++) {
+    try {
+      const [row] = await db.insert(trips).values({ name, joinCode: makeJoinCode() }).returning({ id: trips.id });
+      id = row.id;
+    } catch (e) {
+      if (attempt === 4) throw e; // colisão de código repetida: improvável
+    }
+  }
+  revalidatePath("/master");
+  redirect(`/master/viagens/${id}`);
+}
+
+export async function setTripStatus(tripId: number, status: "aberta" | "encerrada") {
+  await requireMaster();
+  await db
+    .update(trips)
+    .set({ status, closedAt: status === "encerrada" ? new Date() : null })
+    .where(eq(trips.id, tripId));
+  revalidatePath("/", "layout");
+}
+
+// ---------- Mergulhos ----------
+
+export type SaveDiveInput = {
+  tripId: number;
+  diveId?: number;
+  siteId?: number;
+  newSiteName?: string;
+  cards: Record<Category, number | null>;
+  /** O master já confirmou que as marcações das cartas trocadas serão apagadas. */
+  confirmClear?: boolean;
+};
+
+export type SaveDiveResult =
+  | { error: string }
+  | { confirm: { slot: Category; count: number }[] }
+  | { ok: true; diveId: number };
+
+export async function saveDive(input: SaveDiveInput): Promise<SaveDiveResult> {
+  await requireMaster();
+  const trip = await getTrip(input.tripId);
+  if (!trip) return { error: "Viagem não encontrada." };
+  if (trip.status === "encerrada") return { error: "A viagem está encerrada. Reabra para editar." };
+
+  // Ponto de mergulho
+  let siteId = input.siteId;
+  const newSite = cleanName(input.newSiteName ?? "");
+  if (newSite) {
+    const [existing] = await db.select().from(diveSites).where(sql`lower(${diveSites.name}) = lower(${newSite})`);
+    siteId = existing
+      ? existing.id
+      : (await db.insert(diveSites).values({ name: newSite }).returning({ id: diveSites.id }))[0].id;
+  }
+  if (!siteId) return { error: "Escolha o ponto de mergulho." };
+
+  // Cartas
+  for (const cat of CATEGORIES) {
+    if (!input.cards[cat]) return { error: `Falta escolher a carta ${CATEGORY_NOUN[cat]}.` };
+  }
+  const ids = CATEGORIES.map((c) => input.cards[c]!);
+  const found = await db.select().from(creatures).where(inArray(creatures.id, ids));
+  const byId = new Map(found.map((c) => [c.id, c]));
+
+  const existing = input.diveId
+    ? (await db.select().from(dives).where(and(eq(dives.id, input.diveId), eq(dives.tripId, trip.id))))[0]
+    : undefined;
+  if (input.diveId && !existing) return { error: "Mergulho não encontrado." };
+  const previous: Record<Category, number | undefined> = {
+    comum: existing?.commonCreatureId,
+    possivel: existing?.possibleCreatureId,
+    rara: existing?.rareCreatureId,
+  };
+
+  for (const cat of CATEGORIES) {
+    const c = byId.get(input.cards[cat]!);
+    if (!c) return { error: "Uma das cartas não existe mais no catálogo." };
+    // A carta já salva no mergulho continua válida mesmo se mudou de categoria depois.
+    if (c.category !== cat && previous[cat] !== c.id) {
+      return { error: `${c.commonName} não é da categoria ${CATEGORY_LABEL[cat]}.` };
+    }
+  }
+
+  if (existing) {
+    const changed = CATEGORIES.filter((cat) => previous[cat] !== input.cards[cat]);
+    if (changed.length) {
+      const counts = await sightingCountsBySlot(existing.id);
+      const affected = changed.filter((cat) => counts[cat] > 0).map((slot) => ({ slot, count: counts[slot] }));
+      if (affected.length && !input.confirmClear) return { confirm: affected };
+      if (affected.length) {
+        await db
+          .delete(sightings)
+          .where(and(eq(sightings.diveId, existing.id), inArray(sightings.slot, affected.map((a) => a.slot))));
+      }
+    }
+    await db
+      .update(dives)
+      .set({
+        siteId,
+        commonCreatureId: input.cards.comum!,
+        possibleCreatureId: input.cards.possivel!,
+        rareCreatureId: input.cards.rara!,
+      })
+      .where(eq(dives.id, existing.id));
+    revalidatePath("/", "layout");
+    return { ok: true, diveId: existing.id };
+  }
+
+  // Novo mergulho: próximo número da viagem. O índice único protege contra corrida.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const [{ next }] = await db
+      .select({ next: sql<number>`coalesce(max(${dives.number}), 0)::int + 1` })
+      .from(dives)
+      .where(eq(dives.tripId, trip.id));
+    try {
+      const [row] = await db
+        .insert(dives)
+        .values({
+          tripId: trip.id,
+          number: next,
+          siteId,
+          commonCreatureId: input.cards.comum!,
+          possibleCreatureId: input.cards.possivel!,
+          rareCreatureId: input.cards.rara!,
+        })
+        .returning({ id: dives.id });
+      revalidatePath("/", "layout");
+      return { ok: true, diveId: row.id };
+    } catch (e) {
+      if (attempt === 2) throw e;
+    }
+  }
+  return { error: "Não foi possível salvar. Tente de novo." };
+}
+
+// ---------- Catálogo ----------
+
+const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
+
+export async function saveCreature(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireMaster();
+  const id = Number(fd.get("id")) || undefined;
+  const commonName = cleanName(String(fd.get("commonName") ?? ""));
+  const scientificName = cleanName(String(fd.get("scientificName") ?? "")) || null;
+  const tip = cleanName(String(fd.get("tip") ?? "")) || null;
+  const category = String(fd.get("category") ?? "") as Category;
+  const active = fd.getAll("active").includes("true");
+  const photo = fd.get("photo");
+  const removePhoto = fd.get("removePhoto") === "true";
+
+  if (!commonName) return { error: "Informe o nome comum." };
+  if (!CATEGORIES.includes(category)) return { error: "Escolha a categoria." };
+  if (tip && tip.length > 120) return { error: "A dica deve ter no máximo 120 caracteres." };
+
+  let photoData: { data: Buffer; mime: string; width: number; height: number } | null = null;
+  if (photo instanceof File && photo.size > 0) {
+    if (!["image/jpeg", "image/png"].includes(photo.type)) return { error: "A foto deve ser JPEG ou PNG." };
+    if (photo.size > MAX_PHOTO_BYTES) return { error: "Foto muito grande." };
+    photoData = {
+      data: Buffer.from(await photo.arrayBuffer()),
+      mime: photo.type,
+      width: Number(fd.get("photoWidth")) || 0,
+      height: Number(fd.get("photoHeight")) || 0,
+    };
+  }
+
+  const values = { commonName, scientificName, tip, category, active };
+  const creatureId = id
+    ? (await db.update(creatures).set(values).where(eq(creatures.id, id)).returning({ id: creatures.id }))[0]?.id
+    : (await db.insert(creatures).values(values).returning({ id: creatures.id }))[0].id;
+  if (!creatureId) return { error: "Criatura não encontrada." };
+
+  if (photoData) {
+    await db
+      .insert(creaturePhotos)
+      .values({ creatureId, ...photoData })
+      .onConflictDoUpdate({ target: creaturePhotos.creatureId, set: photoData });
+    await db
+      .update(creatures)
+      .set({ hasPhoto: true, photoVersion: sql`${creatures.photoVersion} + 1` })
+      .where(eq(creatures.id, creatureId));
+  } else if (removePhoto) {
+    await db.delete(creaturePhotos).where(eq(creaturePhotos.creatureId, creatureId));
+    await db.update(creatures).set({ hasPhoto: false }).where(eq(creatures.id, creatureId));
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/master/catalogo");
+}
+
+export async function deleteCreature(id: number): Promise<FormState> {
+  await requireMaster();
+  if ((await creatureUsageCount(id)) > 0) {
+    return { error: "Esta criatura já foi usada em mergulhos e não pode ser excluída. Desative-a." };
+  }
+  await db.delete(creatures).where(eq(creatures.id, id));
+  revalidatePath("/", "layout");
+  redirect("/master/catalogo");
+}

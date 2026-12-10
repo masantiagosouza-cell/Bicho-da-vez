@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bicho da Vez
 
-## Getting Started
+Jogo de avistamentos para viagens de mergulho. Em cada mergulho, o divemaster
+escolhe 3 cartas (comum, possível e rara), e quem avistar uma delas com a dupla
+marca no celular e soma pontos.
 
-First, run the development server:
+> **Status:** etapa 1 de 4 pronta (painel do master: catálogo, viagens e mergulhos).
+
+---
+
+## Colocar no ar (passo a passo, sem precisar programar)
+
+Você vai usar três contas gratuitas: **GitHub** (guarda o código), **Vercel**
+(hospeda o app) e **Neon** (banco de dados, criado de dentro da Vercel).
+
+1. **GitHub:** crie uma conta em github.com, se ainda não tiver, e um repositório
+   vazio e privado chamado `bicho-da-vez`. O código vai para lá.
+2. **Vercel:** entre em vercel.com com **"Continue with GitHub"**. Escolha o plano
+   **Hobby** (gratuito).
+3. Na Vercel, clique em **Add New… → Project**, escolha o repositório
+   `bicho-da-vez` e clique em **Import**. **Ainda não clique em Deploy.**
+4. Abra **Environment Variables** e adicione:
+   - `MASTER_PASSWORD`: a senha que você vai usar para entrar no painel.
+5. Clique em **Deploy**. A primeira tentativa **vai falhar** por falta do banco.
+   Isso é esperado.
+6. No projeto, vá em **Storage → Create Database → Neon (Serverless Postgres)**.
+   Escolha a região **São Paulo (sa-east-1)** e o plano **Free**. Em seguida,
+   conecte o banco ao projeto, marcando todos os ambientes. A Vercel cria a
+   variável `DATABASE_URL` sozinha.
+7. Vá em **Deployments**, abra o menu `⋯` do último deploy e clique em
+   **Redeploy**. Agora o build cria as tabelas e carrega o catálogo inicial
+   (21 criaturas).
+8. O endereço do app aparece em **Domains**, algo como
+   `bicho-da-vez.vercel.app`. O painel fica em `/master`.
+
+### Atualizar o app depois
+
+Toda mudança enviada ao GitHub é publicada pela Vercel automaticamente, em cerca
+de 1 minuto. Se o banco tiver mudado, as migrações rodam sozinhas no build.
+
+### Trocar a senha do master
+
+Na Vercel, abra **Settings → Environment Variables**, edite `MASTER_PASSWORD` e
+faça um **Redeploy**. Todos os aparelhos conectados ao painel são desconectados.
+
+### Custos
+
+Os planos gratuitos sobram para o volume previsto: dezenas de pessoas por
+viagem e poucas viagens por mês. As fotos ficam no próprio banco, reduzidas no
+celular para cerca de 250 KB cada, e 30 fotos ocupam menos de 10 MB dos 500 MB
+gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
+
+---
+
+## Guia rápido do master
+
+| Quando | O que fazer |
+|---|---|
+| Uma vez | **Catálogo:** toque em cada criatura e envie sua foto. Revise os nomes científicos. |
+| Antes da viagem | **Viagens → Nova viagem:** digite só o nome (ex.: "Angra · Janeiro"). |
+| No barco, antes do briefing | Abra a viagem → **Adicionar mergulho** → escolha o ponto e as 3 cartas → **Salvar e liberar cartas**. |
+| Errou uma carta? | **Editar** no mergulho. Se alguém já marcou a carta trocada, o app avisa e apaga essas marcações. |
+| No ônibus de volta | **Encerrar viagem**. O ranking congela. Dá para **Reabrir** para corrigir algo. |
+
+- A etiqueta "Usado no Mergulho N" na escolha de cartas é só um lembrete:
+  dá para repetir a carta.
+- Uma criatura já usada em algum mergulho não pode ser excluída, só
+  **desativada**. Desativada, ela some da escolha de cartas e continua nos
+  mergulhos antigos.
+
+---
+
+## Para desenvolvedores
+
+Stack: Next.js 16 (App Router) + TypeScript + Tailwind 4, Postgres com Drizzle
+ORM, testes com Vitest.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env          # ajuste DATABASE_URL e MASTER_PASSWORD
+npm install
+npm run dev                   # roda migrações + seed e sobe em localhost:3000
+npm test                      # regras do jogo (pontuação, desempate, nomes)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Mudou `src/db/schema.ts`? Rode `npm run db:generate` e faça commit da pasta `drizzle/`.
+- Regras do jogo: `src/lib/game.ts`. Nome do app: `src/lib/config.ts`.
+- O acesso do master é feito em `src/proxy.ts` e em `requireMaster()` (`src/lib/auth.ts`).
+- Toda gravação passa por Server Actions. O navegador nunca fala direto com o banco.

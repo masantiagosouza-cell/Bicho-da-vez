@@ -1,0 +1,95 @@
+import type { Category } from "@/db/schema";
+
+export const CATEGORIES: Category[] = ["comum", "possivel", "rara"];
+
+export const CATEGORY_LABEL: Record<Category, string> = {
+  comum: "Comum",
+  possivel: "Possível",
+  rara: "Raro",
+};
+
+/** Para frases: "a carta rara", "a carta possível". */
+export const CATEGORY_NOUN: Record<Category, string> = {
+  comum: "comum",
+  possivel: "possível",
+  rara: "rara",
+};
+
+/** Pontos por espaço de carta. Comum 1, possível 2, rara 3. */
+export const SLOT_POINTS: Record<Category, number> = {
+  comum: 1,
+  possivel: 2,
+  rara: 3,
+};
+
+/**
+ * Normaliza um nome completo para comparação: sem acentos, minúsculo,
+ * espaços colapsados. "Ána  PEREIRA" e "ana pereira" viram a mesma chave.
+ */
+export function nameKey(firstName: string, lastName: string): string {
+  return `${firstName} ${lastName}`
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Limpa espaços extras mantendo a grafia digitada. */
+export function cleanName(s: string): string {
+  return s.replace(/\s+/g, " ").trim();
+}
+
+/** "Ana Pereira" → "Ana P." */
+export function shortName(firstName: string, lastName: string): string {
+  const initial = lastName.trim().charAt(0).toUpperCase();
+  return initial ? `${firstName} ${initial}.` : firstName;
+}
+
+export type RankInput = {
+  participantId: number;
+  sightings: { slot: Category }[];
+};
+
+export type RankRow = {
+  participantId: number;
+  points: number;
+  rares: number;
+  /** Posição com empate compartilhado: 1, 1, 3... */
+  position: number;
+};
+
+/**
+ * Ordena por pontos e, no empate, por número de raros. Quem continuar
+ * empatado nos dois critérios divide a mesma posição.
+ */
+export function computeRanking(inputs: RankInput[]): RankRow[] {
+  const rows = inputs.map((p) => ({
+    participantId: p.participantId,
+    points: p.sightings.reduce((sum, s) => sum + SLOT_POINTS[s.slot], 0),
+    rares: p.sightings.filter((s) => s.slot === "rara").length,
+    position: 0,
+  }));
+  rows.sort((a, b) => b.points - a.points || b.rares - a.rares);
+  rows.forEach((row, i) => {
+    const prev = rows[i - 1];
+    row.position =
+      prev && prev.points === row.points && prev.rares === row.rares
+        ? prev.position
+        : i + 1;
+  });
+  return rows;
+}
+
+/** Vencedores: todos na posição 1, desde que alguém tenha pontuado. */
+export function winners(ranking: RankRow[]): RankRow[] {
+  return ranking.filter((r) => r.position === 1 && r.points > 0);
+}
+
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+/** Código curto da viagem, usado no link e no QR. */
+export function makeJoinCode(length = 6): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(length));
+  return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
+}
