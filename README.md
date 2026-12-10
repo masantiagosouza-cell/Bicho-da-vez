@@ -4,7 +4,7 @@ Jogo de avistamentos para viagens de mergulho. Em cada mergulho, o divemaster
 escolhe 3 cartas (comum, possível e rara), e quem avistar uma delas com a dupla
 marca no celular e soma pontos.
 
-> **Status:** etapas 1 a 3 de 4 prontas (painel do master; participante; ranking e encerramento). Falta o PDF das cartas.
+> **Status:** MVP completo (etapas 1 a 4): painel do master, participante, ranking e encerramento, PDF das cartas.
 
 ---
 
@@ -58,6 +58,7 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
 |---|---|
 | Para testar | **Viagens → Criar viagem de demonstração**: 3 mergulhos e 9 participantes fictícios. Entre pelo QR para jogar junto. Depois, **Excluir viagem** no painel. |
 | Uma vez | **Catálogo:** toque em cada criatura e envie sua foto. Revise os nomes científicos. |
+| Para imprimir | **Catálogo → Imprimir cartas** (todas ou por categoria), ou **Imprimir cartas** no painel da viagem (só as cartas dos mergulhos dela). |
 | Antes da viagem | **Viagens → Nova viagem:** digite só o nome (ex.: "Angra · Janeiro"). |
 | No início da viagem | Abra a viagem → **Mostrar QR**. Cada participante aponta a câmera, digita nome e sobrenome e já está jogando. |
 | No barco, antes do briefing | Abra a viagem → **Adicionar mergulho** → escolha o ponto e as 3 cartas → **Salvar e liberar cartas**. |
@@ -79,6 +80,16 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
   **desativada**. Desativada, ela some da escolha de cartas e continua nos
   mergulhos antigos.
 
+### Imprimir as cartas
+
+- O PDF sai em A4, com 9 cartas de 63 × 88 mm (tamanho de baralho) por folha,
+  3 mm entre elas e marcas de corte nas margens.
+- Na janela de impressão, escolha **tamanho real / 100%**. Não use "ajustar à
+  página", senão as cartas saem menores.
+- Corte nas marcas (um refilador de papel ajuda), plastifique e, se quiser,
+  arredonde os cantos com um cortador de cantos.
+- Fotos e dicas entram nas cartas: atualize o catálogo antes de imprimir.
+
 ---
 
 ## Para desenvolvedores
@@ -96,4 +107,7 @@ npm test                      # regras do jogo (pontuação, desempate, nomes)
 - Mudou `src/db/schema.ts`? Rode `npm run db:generate` e faça commit da pasta `drizzle/`.
 - Regras do jogo: `src/lib/game.ts`. Nome do app: `src/lib/config.ts`.
 - O acesso do master é feito em `src/proxy.ts` e em `requireMaster()` (`src/lib/auth.ts`).
+- PDF das cartas: `src/lib/cards-pdf.ts` (pdf-lib). Fontes Roboto em
+  `assets/fonts/` (SIL Open Font License, ver `assets/fonts/OFL.txt`).
+- Avatares: DiceBear Thumbs (arte CC0 1.0, código MIT).
 - Toda gravação passa por Server Actions. O navegador nunca fala direto com o banco.

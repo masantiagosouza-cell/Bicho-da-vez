@@ -24,7 +24,7 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
       <BackLink href="/master" label="Viagens" />
       <h1 className="mt-2 text-3xl">{trip.name}</h1>
 
-      <Card className="mt-5 p-6">
+      <Card className="mt-5 p-5">
         <div className="flex items-center justify-between">
           {open ? (
             <span className="rounded-lg bg-success-container px-3 py-1 text-sm font-medium text-on-success-container">
@@ -40,13 +40,27 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
           </span>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <Link href={`/master/viagens/${trip.id}/qr`} className={buttonClass("tonal", "px-3")}>
+          <Link href={`/master/viagens/${trip.id}/qr`} className={buttonClass("tonal", "whitespace-nowrap px-2 text-[0.95rem]")}>
             Mostrar QR
           </Link>
-          <Link href={`/master/viagens/${trip.id}/participantes`} className={buttonClass("outlined", "px-3")}>
+          {dives.length > 0 ? (
+            <a
+              href={`/master/viagens/${trip.id}/cartas`}
+              target="_blank"
+              rel="noopener"
+              className={buttonClass("outlined", "whitespace-nowrap px-2 text-[0.95rem]")}
+            >
+              Imprimir cartas
+            </a>
+          ) : (
+            <span className={buttonClass("outlined", "pointer-events-none whitespace-nowrap px-2 text-[0.95rem] opacity-50")} aria-disabled="true">
+              Imprimir cartas
+            </span>
+          )}
+          <Link href={`/master/viagens/${trip.id}/participantes`} className={buttonClass("outlined", "whitespace-nowrap px-2 text-[0.95rem]")}>
             Participantes
           </Link>
-          <Link href={`/master/viagens/${trip.id}/ranking`} className={buttonClass("outlined", "col-span-2 px-3")}>
+          <Link href={`/master/viagens/${trip.id}/ranking`} className={buttonClass("outlined", "whitespace-nowrap px-2 text-[0.95rem]")}>
             {open ? "Ranking" : "Resultado final"}
           </Link>
         </div>
