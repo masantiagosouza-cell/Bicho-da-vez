@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { setTripStatus } from "../../actions";
+import { deleteTrip, setTripStatus } from "../../actions";
 import { Button } from "@/components/ui";
 import { Sheet } from "@/components/sheet";
 
@@ -42,6 +42,31 @@ export function TripStatusButton({ tripId, status }: { tripId: number; status: "
           </Button>
           <Button variant={closing ? "danger" : "filled"} onClick={run} disabled={pending}>
             {closing ? "Encerrar" : "Reabrir"}
+          </Button>
+        </div>
+      </Sheet>
+    </>
+  );
+}
+
+export function DeleteTripButton({ tripId, name }: { tripId: number; name: string }) {
+  const [open, setOpen] = useState(false);
+  const [pending, start] = useTransition();
+  return (
+    <>
+      <Button variant="text" className="mt-4 w-full text-error" onClick={() => setOpen(true)}>
+        Excluir viagem
+      </Button>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Excluir a viagem?">
+        <p className="text-on-surface-variant">
+          “{name}” some com todos os mergulhos, participantes e pontos. Não dá para desfazer.
+        </p>
+        <div className="mt-6 flex justify-end gap-2">
+          <Button variant="text" onClick={() => setOpen(false)}>
+            Cancelar
+          </Button>
+          <Button variant="danger" disabled={pending} onClick={() => start(() => deleteTrip(tripId))}>
+            Excluir
           </Button>
         </div>
       </Sheet>

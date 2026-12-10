@@ -12,6 +12,7 @@ import { CATEGORIES, CATEGORY_LABEL, CATEGORY_NOUN, cleanName, makeJoinCode, nam
 import { avatarSeed } from "@/lib/avatar";
 import { newSessionToken } from "@/lib/participant";
 import { setSighting } from "@/lib/sightings";
+import { createDemoTrip } from "@/lib/demo";
 import { creatureUsageCount, diveSightingCount, getTrip } from "@/lib/data";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
@@ -351,4 +352,21 @@ export async function masterToggleSighting(
   const res = await setSighting(participantId, diveId, slot, seen);
   revalidatePath("/", "layout");
   return "error" in res ? { error: res.error } : {};
+}
+
+// ---------- Demonstração e exclusão de viagem ----------
+
+export async function createDemo() {
+  await requireMaster();
+  const id = await createDemoTrip();
+  revalidatePath("/", "layout");
+  redirect(`/master/viagens/${id}`);
+}
+
+/** Apaga a viagem com mergulhos, participantes e avistamentos. Útil para testes. */
+export async function deleteTrip(tripId: number) {
+  await requireMaster();
+  await db.delete(trips).where(eq(trips.id, tripId));
+  revalidatePath("/", "layout");
+  redirect("/master");
 }

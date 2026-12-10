@@ -5,7 +5,7 @@ import { getTrip, listDives, tripRanking } from "@/lib/data";
 import { APP_NAME } from "@/lib/config";
 import { BackLink, Card, Page, buttonClass } from "@/components/ui";
 import { Plus } from "@/components/icons";
-import { TripStatusButton } from "./trip-status";
+import { DeleteTripButton, TripStatusButton } from "./trip-status";
 
 export async function generateMetadata(props: PageProps<"/master/viagens/[id]">) {
   const trip = await getTrip(Number((await props.params).id));
@@ -101,6 +101,7 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
 
       <div className="mt-auto pt-10">
         <TripStatusButton tripId={trip.id} status={trip.status} />
+        <DeleteTripButton tripId={trip.id} name={trip.name} />
       </div>
     </Page>
   );

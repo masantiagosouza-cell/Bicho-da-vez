@@ -4,7 +4,7 @@ import { requireMaster } from "@/lib/auth";
 import { APP_NAME } from "@/lib/config";
 import { Card, Page, StatusChip } from "@/components/ui";
 import { Book, Logout } from "@/components/icons";
-import { logout } from "./actions";
+import { createDemo, logout } from "./actions";
 import { NewTripButton } from "./new-trip";
 
 export const metadata = { title: `Viagens · ${APP_NAME}` };
@@ -69,6 +69,15 @@ export default async function TripsPage() {
       )}
 
       <NewTripButton />
+
+      <form action={createDemo} className="mt-8 text-center">
+        <button type="submit" className="min-h-11 rounded-full px-4 font-medium text-primary hover:bg-primary/5">
+          Criar viagem de demonstração
+        </button>
+        <p className="text-sm text-on-surface-variant">
+          Com 3 mergulhos e 9 participantes fictícios, para testar. Depois é só excluir.
+        </p>
+      </form>
     </Page>
   );
 }
