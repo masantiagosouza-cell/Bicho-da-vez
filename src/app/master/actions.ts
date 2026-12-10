@@ -5,13 +5,16 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { creaturePhotos, creatures, dives, diveSites, trips, type Category } from "@/db/schema";
+import { creaturePhotos, creatures, dives, diveSites, participants, trips, type Category } from "@/db/schema";
 import { requireMaster } from "@/lib/auth";
 import { MASTER_COOKIE, masterToken } from "@/lib/master-token";
-import { CATEGORIES, CATEGORY_LABEL, CATEGORY_NOUN, cleanName, makeJoinCode } from "@/lib/game";
+import { CATEGORIES, CATEGORY_LABEL, CATEGORY_NOUN, cleanName, makeJoinCode, nameKey } from "@/lib/game";
+import { avatarSeed } from "@/lib/avatar";
+import { newSessionToken } from "@/lib/participant";
+import { setSighting } from "@/lib/sightings";
 import { creatureUsageCount, diveSightingCount, getTrip } from "@/lib/data";
 
-export type FormState = { error?: string } | undefined;
+export type FormState = { error?: string; ok?: boolean } | undefined;
 
 // ---------- Acesso ----------
 
@@ -259,4 +262,93 @@ export async function deleteCreature(id: number): Promise<FormState> {
   await db.delete(creatures).where(eq(creatures.id, id));
   revalidatePath("/", "layout");
   redirect("/master/catalogo");
+}
+
+// ---------- Participantes ----------
+
+async function openTripOf(participantId: number) {
+  const [row] = await db
+    .select({ participant: participants, status: trips.status })
+    .from(participants)
+    .innerJoin(trips, eq(trips.id, participants.tripId))
+    .where(eq(participants.id, participantId));
+  return row ?? null;
+}
+
+function readNames(fd: FormData) {
+  const firstName = cleanName(String(fd.get("firstName") ?? ""));
+  const lastName = cleanName(String(fd.get("lastName") ?? ""));
+  if (!firstName || !lastName) return { error: "Preencha nome e sobrenome." } as const;
+  if (firstName.length > 30 || lastName.length > 30) return { error: "Use no máximo 30 letras em cada campo." } as const;
+  return { firstName, lastName, key: nameKey(firstName, lastName) } as const;
+}
+
+/** Para quem não tem celular: o master cadastra e marca por ele. */
+export async function addParticipant(tripId: number, _prev: FormState, fd: FormData): Promise<FormState> {
+  await requireMaster();
+  const trip = await getTrip(tripId);
+  if (!trip) return { error: "Viagem não encontrada." };
+  if (trip.status === "encerrada") return { error: "A viagem está encerrada. Reabra para editar." };
+  const names = readNames(fd);
+  if ("error" in names) return { error: names.error };
+  const [dup] = await db
+    .select({ id: participants.id })
+    .from(participants)
+    .where(and(eq(participants.tripId, trip.id), eq(participants.nameKey, names.key)));
+  if (dup) return { error: "Essa pessoa já está na viagem." };
+  const [p] = await db
+    .insert(participants)
+    .values({
+      tripId: trip.id,
+      firstName: names.firstName,
+      lastName: names.lastName,
+      nameKey: names.key,
+      avatarSeed: avatarSeed(names.firstName, names.lastName),
+      sessionToken: newSessionToken(),
+    })
+    .returning({ id: participants.id });
+  revalidatePath("/", "layout");
+  redirect(`/master/viagens/${trip.id}/participantes/${p.id}`);
+}
+
+export async function renameParticipant(participantId: number, _prev: FormState, fd: FormData): Promise<FormState> {
+  await requireMaster();
+  const row = await openTripOf(participantId);
+  if (!row) return { error: "Participante não encontrado." };
+  if (row.status === "encerrada") return { error: "A viagem está encerrada. Reabra para editar." };
+  const names = readNames(fd);
+  if ("error" in names) return { error: names.error };
+  const [dup] = await db
+    .select({ id: participants.id })
+    .from(participants)
+    .where(and(eq(participants.tripId, row.participant.tripId), eq(participants.nameKey, names.key)));
+  if (dup && dup.id !== participantId) return { error: "Já existe alguém com esse nome nesta viagem." };
+  await db
+    .update(participants)
+    .set({ firstName: names.firstName, lastName: names.lastName, nameKey: names.key })
+    .where(eq(participants.id, participantId));
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function removeParticipant(participantId: number): Promise<FormState> {
+  await requireMaster();
+  const row = await openTripOf(participantId);
+  if (!row) return { error: "Participante não encontrado." };
+  if (row.status === "encerrada") return { error: "A viagem está encerrada. Reabra para editar." };
+  await db.delete(participants).where(eq(participants.id, participantId));
+  revalidatePath("/", "layout");
+  redirect(`/master/viagens/${row.participant.tripId}/participantes`);
+}
+
+export async function masterToggleSighting(
+  participantId: number,
+  diveId: number,
+  slot: Category,
+  seen: boolean,
+): Promise<{ error?: string }> {
+  await requireMaster();
+  const res = await setSighting(participantId, diveId, slot, seen);
+  revalidatePath("/", "layout");
+  return "error" in res ? { error: res.error } : {};
 }

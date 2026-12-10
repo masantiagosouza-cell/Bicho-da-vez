@@ -39,9 +39,14 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
             {ranking.length} {ranking.length === 1 ? "participante" : "participantes"}
           </span>
         </div>
-        <p className="mt-3 text-sm text-on-surface-variant">
-          Código da viagem: <span className="font-mono font-medium tracking-wider text-on-surface">{trip.joinCode}</span>
-        </p>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <Link href={`/master/viagens/${trip.id}/qr`} className={buttonClass("tonal", "px-3")}>
+            Mostrar QR
+          </Link>
+          <Link href={`/master/viagens/${trip.id}/participantes`} className={buttonClass("outlined", "px-3")}>
+            Participantes
+          </Link>
+        </div>
       </Card>
 
       <h2 className="mt-8 text-xl">Mergulhos</h2>

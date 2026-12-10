@@ -17,7 +17,7 @@ async function main() {
     console.log("[migrate] DATABASE_URL ausente: pulando migrações.");
     return;
   }
-  const client = postgres(url, { prepare: false, max: 1 });
+  const client = postgres(url, { prepare: false, max: 1, onnotice: () => {} });
   const db = drizzle(client);
   await migrate(db, { migrationsFolder: "drizzle" });
   console.log("[migrate] migrações aplicadas.");

@@ -97,6 +97,8 @@ export const participants = pgTable(
     /** Nome completo normalizado (sem acento, minúsculo): único por viagem. */
     nameKey: text("name_key").notNull(),
     avatarSeed: text("avatar_seed").notNull(),
+    /** Fica no cookie do celular. Entrar de novo com o mesmo nome devolve o mesmo token. */
+    sessionToken: text("session_token").notNull().unique(),
     seenIntro: boolean("seen_intro").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -122,3 +124,4 @@ export type Category = (typeof categoryEnum.enumValues)[number];
 export type Creature = typeof creatures.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type Dive = typeof dives.$inferSelect;
+export type Participant = typeof participants.$inferSelect;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { startTransition, useActionState, useRef, useState, useTransition } from "react";
 import type { Category, Creature } from "@/db/schema";
 import { CATEGORIES } from "@/lib/game";
 import { resizeImage } from "@/lib/resize-image";
@@ -56,14 +56,17 @@ export function CreatureForm({ creature, usage }: { creature: Creature | null; u
 
       <form
         className="mt-6 flex flex-col gap-6"
-        action={(fd) => {
+        onSubmit={(e) => {
+          // Envio manual: o React não limpa os campos se o servidor devolver erro.
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget);
           if (photo) {
             fd.set("photo", new File([photo.blob], "foto.jpg", { type: "image/jpeg" }));
             fd.set("photoWidth", String(photo.width));
             fd.set("photoHeight", String(photo.height));
           }
           if (removePhoto) fd.set("removePhoto", "true");
-          return formAction(fd);
+          startTransition(() => formAction(fd));
         }}
       >
         {creature && <input type="hidden" name="id" value={creature.id} />}

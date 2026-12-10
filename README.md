@@ -4,7 +4,7 @@ Jogo de avistamentos para viagens de mergulho. Em cada mergulho, o divemaster
 escolhe 3 cartas (comum, possível e rara), e quem avistar uma delas com a dupla
 marca no celular e soma pontos.
 
-> **Status:** etapa 1 de 4 pronta (painel do master: catálogo, viagens e mergulhos).
+> **Status:** etapas 1 e 2 de 4 prontas (painel do master; entrada e registro do participante).
 
 ---
 
@@ -58,13 +58,20 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
 |---|---|
 | Uma vez | **Catálogo:** toque em cada criatura e envie sua foto. Revise os nomes científicos. |
 | Antes da viagem | **Viagens → Nova viagem:** digite só o nome (ex.: "Angra · Janeiro"). |
+| No início da viagem | Abra a viagem → **Mostrar QR**. Cada participante aponta a câmera, digita nome e sobrenome e já está jogando. |
 | No barco, antes do briefing | Abra a viagem → **Adicionar mergulho** → escolha o ponto e as 3 cartas → **Salvar e liberar cartas**. |
 | Errou uma carta? | **Editar** no mergulho. Só dá enquanto ninguém marcou nada nele. Depois da primeira marcação, o mergulho fica fixo. |
 | Criou um mergulho por engano? | **Editar → Excluir mergulho**, também só enquanto ninguém marcou nada. Os seguintes são renumerados. |
+| Alguém sem celular? | **Participantes → Adicionar quem está sem celular**. Toque na pessoa para marcar os avistamentos por ela. |
+| Dois com o mesmo nome? | **Participantes →** toque em um deles → **Renomear** (ex.: "Ana Pereira S."). |
 | No ônibus de volta | **Encerrar viagem**. O ranking congela. Dá para **Reabrir** para corrigir algo. |
 
 - A mesma criatura pode aparecer em vários mergulhos da viagem. A etiqueta
   "Usado no Mergulho N" é só um lembrete.
+- Os participantes não precisam recarregar a tela: as cartas novas e o ranking
+  aparecem sozinhos em até ~15 segundos (ou na hora, ao voltar para o app).
+- Trocou de celular? O participante entra de novo com o mesmo nome e sobrenome
+  (maiúsculas e acentos não importam) e os pontos voltam.
 - Uma criatura já usada em algum mergulho não pode ser excluída, só
   **desativada**. Desativada, ela some da escolha de cartas e continua nos
   mergulhos antigos.
