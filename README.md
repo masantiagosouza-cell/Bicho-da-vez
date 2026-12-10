@@ -60,6 +60,7 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
 | Antes da viagem | **Viagens → Nova viagem:** digite só o nome (ex.: "Angra · Janeiro"). |
 | No barco, antes do briefing | Abra a viagem → **Adicionar mergulho** → escolha o ponto e as 3 cartas → **Salvar e liberar cartas**. |
 | Errou uma carta? | **Editar** no mergulho. Só dá enquanto ninguém marcou nada nele. Depois da primeira marcação, o mergulho fica fixo. |
+| Criou um mergulho por engano? | **Editar → Excluir mergulho**, também só enquanto ninguém marcou nada. Os seguintes são renumerados. |
 | No ônibus de volta | **Encerrar viagem**. O ranking congela. Dá para **Reabrir** para corrigir algo. |
 
 - A mesma criatura pode aparecer em vários mergulhos da viagem. A etiqueta

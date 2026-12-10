@@ -168,6 +168,34 @@ export async function saveDive(input: SaveDiveInput): Promise<SaveDiveResult> {
   return { error: "Não foi possível salvar. Tente de novo." };
 }
 
+/**
+ * Exclui um mergulho criado por engano. Só vale enquanto ninguém marcou nada
+ * nele; os mergulhos seguintes são renumerados (3 vira 2, 4 vira 3...).
+ */
+export async function deleteDive(tripId: number, diveId: number): Promise<{ error: string } | undefined> {
+  await requireMaster();
+  const trip = await getTrip(tripId);
+  if (!trip) return { error: "Viagem não encontrada." };
+  if (trip.status === "encerrada") return { error: "A viagem está encerrada. Reabra para editar." };
+  const [dive] = await db.select().from(dives).where(and(eq(dives.id, diveId), eq(dives.tripId, trip.id)));
+  if (!dive) return { error: "Mergulho não encontrado." };
+  if ((await diveSightingCount(dive.id)) > 0) {
+    return { error: "Alguém já marcou este mergulho. Ele não pode mais ser excluído." };
+  }
+  await db.transaction(async (tx) => {
+    await tx.delete(dives).where(eq(dives.id, dive.id));
+    // Em dois passos, para não esbarrar no índice único (viagem, número).
+    const later = and(eq(dives.tripId, trip.id), sql`${dives.number} > ${dive.number}`);
+    await tx.update(dives).set({ number: sql`-${dives.number}` }).where(later);
+    await tx
+      .update(dives)
+      .set({ number: sql`-${dives.number} - 1` })
+      .where(and(eq(dives.tripId, trip.id), sql`${dives.number} < 0`));
+  });
+  revalidatePath("/", "layout");
+  redirect(`/master/viagens/${trip.id}`);
+}
+
 // ---------- Catálogo ----------
 
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Category } from "@/db/schema";
 import { CATEGORIES, CATEGORY_LABEL } from "@/lib/game";
-import { saveDive } from "@/app/master/actions";
+import { deleteDive, saveDive } from "@/app/master/actions";
 import { BackLink, Button, CategoryChip, cx } from "@/components/ui";
 import { CreaturePhoto } from "@/components/creature-photo";
 import { Sheet } from "@/components/sheet";
@@ -169,6 +169,8 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
         </p>
       )}
 
+      {data.dive && <DeleteDive tripId={data.trip.id} diveId={data.dive.id} number={number} />}
+
       <div className="fixed inset-x-0 bottom-0 bg-surface/95 px-5 pb-5 pt-3 backdrop-blur">
         <div className="mx-auto max-w-lg">
           <Button className="w-full" onClick={() => submit()} disabled={pending}>
@@ -261,5 +263,45 @@ function PickCardSheet({
         </Button>
       </div>
     </Sheet>
+  );
+}
+
+function DeleteDive({ tripId, diveId, number }: { tripId: number; diveId: number; number: number }) {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <>
+      <Button variant="text" className="mt-6 w-full text-error" onClick={() => setOpen(true)}>
+        Excluir mergulho
+      </Button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={`Excluir o Mergulho ${number}?`}>
+        <p className="text-on-surface-variant">
+          As cartas somem para os participantes e os mergulhos seguintes são renumerados.
+        </p>
+        {error && (
+          <p role="alert" className="mt-3 text-error">
+            {error}
+          </p>
+        )}
+        <div className="mt-6 flex justify-end gap-2">
+          <Button variant="text" onClick={() => setOpen(false)}>
+            Cancelar
+          </Button>
+          <Button
+            variant="danger"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const res = await deleteDive(tripId, diveId);
+                if (res?.error) setError(res.error);
+              })
+            }
+          >
+            Excluir
+          </Button>
+        </div>
+      </Sheet>
+    </>
   );
 }
