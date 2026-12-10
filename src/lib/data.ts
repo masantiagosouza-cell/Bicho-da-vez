@@ -41,7 +41,11 @@ export type DiveView = Awaited<ReturnType<typeof listDives>>[number];
 /** Mergulhos da viagem, em ordem, com o ponto e as 3 criaturas. */
 export async function listDives(tripId: number) {
   const rows = await db
-    .select({ dive: dives, siteName: diveSites.name })
+    .select({
+      dive: dives,
+      siteName: diveSites.name,
+      sightings: sql<number>`(select count(*)::int from sighting s where s.dive_id = "dive"."id")`,
+    })
     .from(dives)
     .innerJoin(diveSites, eq(diveSites.id, dives.siteId))
     .where(eq(dives.tripId, tripId))
@@ -49,8 +53,10 @@ export async function listDives(tripId: number) {
   const ids = [...new Set(rows.flatMap((r) => [r.dive.commonCreatureId, r.dive.possibleCreatureId, r.dive.rareCreatureId]))];
   const cs = ids.length ? await db.select().from(creatures).where(inArray(creatures.id, ids)) : [];
   const byId = new Map(cs.map((c) => [c.id, c]));
-  return rows.map(({ dive, siteName }) => ({
+  return rows.map(({ dive, siteName, sightings: marks }) => ({
     id: dive.id,
+    /** Com marcações, o mergulho não pode mais ser editado. */
+    sightings: marks,
     number: dive.number,
     siteId: dive.siteId,
     siteName,
@@ -115,16 +121,13 @@ export async function tripRanking(tripId: number) {
   });
 }
 
-/** Quantas marcações existem em cada espaço de um mergulho. */
-export async function sightingCountsBySlot(diveId: number) {
-  const rows = await db
-    .select({ slot: sightings.slot, n: sql<number>`count(*)::int` })
+/** Quantas marcações o mergulho já tem (de qualquer participante). */
+export async function diveSightingCount(diveId: number) {
+  const [{ n }] = await db
+    .select({ n: sql<number>`count(*)::int` })
     .from(sightings)
-    .where(eq(sightings.diveId, diveId))
-    .groupBy(sightings.slot);
-  const out: Record<Category, number> = { comum: 0, possivel: 0, rara: 0 };
-  for (const r of rows) out[r.slot] = r.n;
-  return out;
+    .where(eq(sightings.diveId, diveId));
+  return n;
 }
 
 export async function getDive(tripId: number, diveId: number) {

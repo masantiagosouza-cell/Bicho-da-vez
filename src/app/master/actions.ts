@@ -5,11 +5,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { creaturePhotos, creatures, dives, diveSites, sightings, trips, type Category } from "@/db/schema";
+import { creaturePhotos, creatures, dives, diveSites, trips, type Category } from "@/db/schema";
 import { requireMaster } from "@/lib/auth";
 import { MASTER_COOKIE, masterToken } from "@/lib/master-token";
 import { CATEGORIES, CATEGORY_LABEL, CATEGORY_NOUN, cleanName, makeJoinCode } from "@/lib/game";
-import { creatureUsageCount, getTrip, sightingCountsBySlot } from "@/lib/data";
+import { creatureUsageCount, diveSightingCount, getTrip } from "@/lib/data";
 
 export type FormState = { error?: string } | undefined;
 
@@ -73,13 +73,10 @@ export type SaveDiveInput = {
   siteId?: number;
   newSiteName?: string;
   cards: Record<Category, number | null>;
-  /** O master já confirmou que as marcações das cartas trocadas serão apagadas. */
-  confirmClear?: boolean;
 };
 
 export type SaveDiveResult =
   | { error: string }
-  | { confirm: { slot: Category; count: number }[] }
   | { ok: true; diveId: number };
 
 export async function saveDive(input: SaveDiveInput): Promise<SaveDiveResult> {
@@ -127,16 +124,9 @@ export async function saveDive(input: SaveDiveInput): Promise<SaveDiveResult> {
   }
 
   if (existing) {
-    const changed = CATEGORIES.filter((cat) => previous[cat] !== input.cards[cat]);
-    if (changed.length) {
-      const counts = await sightingCountsBySlot(existing.id);
-      const affected = changed.filter((cat) => counts[cat] > 0).map((slot) => ({ slot, count: counts[slot] }));
-      if (affected.length && !input.confirmClear) return { confirm: affected };
-      if (affected.length) {
-        await db
-          .delete(sightings)
-          .where(and(eq(sightings.diveId, existing.id), inArray(sightings.slot, affected.map((a) => a.slot))));
-      }
+    // Regra: o mergulho só é editável enquanto ninguém marcou nada nele.
+    if ((await diveSightingCount(existing.id)) > 0) {
+      return { error: "Alguém já marcou este mergulho. Ele não pode mais ser editado." };
     }
     await db
       .update(dives)

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Category } from "@/db/schema";
-import { CATEGORIES, CATEGORY_LABEL, CATEGORY_NOUN } from "@/lib/game";
+import { CATEGORIES, CATEGORY_LABEL } from "@/lib/game";
 import { saveDive } from "@/app/master/actions";
 import { BackLink, Button, CategoryChip, cx } from "@/components/ui";
 import { CreaturePhoto } from "@/components/creature-photo";
@@ -30,12 +30,11 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
   const [cards, setCards] = useState(data.selected);
   const [picking, setPicking] = useState<Category | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<{ slot: Category; count: number }[] | null>(null);
   const [pending, start] = useTransition();
 
   const byId = new Map(data.creatures.map((c) => [c.id, c]));
 
-  function submit(confirmClear = false) {
+  function submit() {
     setError(null);
     start(async () => {
       const res = await saveDive({
@@ -44,10 +43,8 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
         siteId: newSite ? undefined : (siteId ?? undefined),
         newSiteName: newSite ?? undefined,
         cards,
-        confirmClear,
       });
       if ("error" in res) setError(res.error);
-      else if ("confirm" in res) setConfirm(res.confirm);
       else {
         router.push(backHref);
         router.refresh();
@@ -179,7 +176,7 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
           </Button>
           <p className="mt-2 text-center text-sm text-on-surface-variant">
             {editing
-              ? "As mudanças aparecem para todos os participantes."
+              ? "Dá para editar enquanto ninguém marcou nada neste mergulho."
               : "Ao salvar, as três cartas aparecem para todos os participantes."}
           </p>
         </div>
@@ -198,32 +195,6 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
         />
       )}
 
-      <Sheet open={!!confirm} onClose={() => setConfirm(null)} title="Trocar carta já marcada?">
-        <p className="text-on-surface-variant">
-          {confirm?.map((a) => (
-            <span key={a.slot} className="block">
-              A carta {CATEGORY_NOUN[a.slot]} já foi marcada por {a.count}{" "}
-              {a.count === 1 ? "pessoa" : "pessoas"}.
-            </span>
-          ))}
-          <span className="mt-2 block">Se trocar, essas marcações serão apagadas.</span>
-        </p>
-        <div className="mt-6 flex justify-end gap-2">
-          <Button variant="text" onClick={() => setConfirm(null)}>
-            Cancelar
-          </Button>
-          <Button
-            variant="danger"
-            disabled={pending}
-            onClick={() => {
-              setConfirm(null);
-              submit(true);
-            }}
-          >
-            Trocar e apagar
-          </Button>
-        </div>
-      </Sheet>
     </main>
   );
 }

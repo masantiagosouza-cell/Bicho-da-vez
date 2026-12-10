@@ -1,6 +1,6 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
-import { getDive, getTrip, listCreatures, listDives, listSites } from "@/lib/data";
+import { diveSightingCount, getDive, getTrip, listCreatures, listDives, listSites } from "@/lib/data";
 import type { Category } from "@/db/schema";
 
 /** Dados da tela de mergulho (novo ou edição). */
@@ -10,6 +10,7 @@ export async function loadDiveEditor(tripId: number, diveId?: number) {
   if (trip.status === "encerrada") redirect(`/master/viagens/${trip.id}`);
   const dive = diveId ? await getDive(trip.id, diveId) : null;
   if (diveId && !dive) notFound();
+  if (dive && (await diveSightingCount(dive.id)) > 0) redirect(`/master/viagens/${trip.id}`);
 
   const [sites, all, dives] = await Promise.all([listSites(), listCreatures(), listDives(trip.id)]);
 

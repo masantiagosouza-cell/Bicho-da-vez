@@ -59,11 +59,11 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
 | Uma vez | **Catálogo:** toque em cada criatura e envie sua foto. Revise os nomes científicos. |
 | Antes da viagem | **Viagens → Nova viagem:** digite só o nome (ex.: "Angra · Janeiro"). |
 | No barco, antes do briefing | Abra a viagem → **Adicionar mergulho** → escolha o ponto e as 3 cartas → **Salvar e liberar cartas**. |
-| Errou uma carta? | **Editar** no mergulho. Se alguém já marcou a carta trocada, o app avisa e apaga essas marcações. |
+| Errou uma carta? | **Editar** no mergulho. Só dá enquanto ninguém marcou nada nele. Depois da primeira marcação, o mergulho fica fixo. |
 | No ônibus de volta | **Encerrar viagem**. O ranking congela. Dá para **Reabrir** para corrigir algo. |
 
-- A etiqueta "Usado no Mergulho N" na escolha de cartas é só um lembrete:
-  dá para repetir a carta.
+- A mesma criatura pode aparecer em vários mergulhos da viagem. A etiqueta
+  "Usado no Mergulho N" é só um lembrete.
 - Uma criatura já usada em algum mergulho não pode ser excluída, só
   **desativada**. Desativada, ela some da escolha de cartas e continua nos
   mergulhos antigos.

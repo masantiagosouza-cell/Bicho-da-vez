@@ -59,8 +59,13 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
                 <p className="text-on-surface-variant">
                   {d.cards.comum.commonName} · {d.cards.possivel.commonName} · {d.cards.rara.commonName}
                 </p>
+                {d.sightings > 0 && (
+                  <p className="mt-1 text-sm text-on-surface-variant">
+                    {d.sightings} {d.sightings === 1 ? "marcação" : "marcações"} · não editável
+                  </p>
+                )}
               </div>
-              {open && (
+              {open && d.sightings === 0 && (
                 <Link
                   href={`/master/viagens/${trip.id}/mergulhos/${d.id}`}
                   className={buttonClass("text", "px-4")}
