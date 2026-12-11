@@ -10,6 +10,8 @@ import { TextField } from "@/components/text-field";
 import { Sheet } from "@/components/sheet";
 import { photoUrl } from "@/components/creature-photo";
 import { Camera } from "@/components/icons";
+import type { Crop } from "@/lib/crop";
+import { PhotoFramer } from "./photo-framer";
 
 const PHOTO_BG: Record<Category, string> = {
   comum: "bg-comum-photo",
@@ -26,6 +28,8 @@ export function CreatureForm({ creature, usage }: { creature: Creature | null; u
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [crop, setCrop] = useState<Crop>({ x: creature?.cropX ?? 0.5, y: creature?.cropY ?? 0.5, zoom: creature?.cropZoom ?? 1 });
+  const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -36,6 +40,8 @@ export function CreatureForm({ creature, usage }: { creature: Creature | null; u
       const resized = await resizeImage(file);
       const url = URL.createObjectURL(resized.blob);
       setPhoto(resized);
+      setDims(null);
+      setCrop({ x: 0.5, y: 0.5, zoom: 1 });
       setPreview((prev) => {
         if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev);
         return url;
@@ -66,25 +72,35 @@ export function CreatureForm({ creature, usage }: { creature: Creature | null; u
             fd.set("photoHeight", String(photo.height));
           }
           if (removePhoto) fd.set("removePhoto", "true");
+          fd.set("cropX", String(crop.x));
+          fd.set("cropY", String(crop.y));
+          fd.set("cropZoom", String(crop.zoom));
           startTransition(() => formAction(fd));
         }}
       >
         {creature && <input type="hidden" name="id" value={creature.id} />}
 
         <div>
-          <div
-            className={cx(
-              "relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-3xl",
-              PHOTO_BG[category],
-            )}
-          >
-            {preview && !removePhoto ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="Prévia da foto" className="size-full object-cover" />
-            ) : (
+          {preview && !removePhoto ? (
+            <PhotoFramer
+              key={preview}
+              src={preview}
+              dims={dims}
+              onDims={setDims}
+              crop={crop}
+              onChange={setCrop}
+              category={category}
+            />
+          ) : (
+            <div
+              className={cx(
+                "relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-3xl",
+                PHOTO_BG[category],
+              )}
+            >
               <span className="text-on-surface-variant">{processing ? "Processando foto…" : "Sem foto"}</span>
-            )}
-          </div>
+            </div>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             <input ref={fileRef} type="file" accept="image/*" className="sr-only" id="photo-input" onChange={onFile} />
             <Button type="button" variant="tonal" onClick={() => fileRef.current?.click()} disabled={processing}>

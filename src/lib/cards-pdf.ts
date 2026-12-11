@@ -17,6 +17,7 @@ import {
 } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import sharp from "sharp";
+import { cropRect, DEFAULT_CROP, type Crop } from "./crop";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { creaturePhotos, type Category, type Creature } from "@/db/schema";
@@ -262,14 +263,28 @@ function drawCropMarks(page: PDFPage, rows: number) {
   }
 }
 
+/** Tamanho em pixels da foto na carta (largura + sangria × altura + sangria, ~270 dpi). */
+const PHOTO_PX = {
+  w: Math.round(((CARD.w + 2 * BLEED) / 25.4) * 270),
+  h: Math.round(((PHOTO_H + BLEED) / 25.4) * 270),
+};
+
 /** Foto reduzida para impressão (~300 dpi na carta): mantém o PDF leve. */
-async function loadPhotos(doc: PDFDocument, ids: number[]) {
+async function loadPhotos(doc: PDFDocument, ids: number[], crops: Map<number, Crop>) {
   const map = new Map<number, PhotoImg>();
   if (!ids.length) return map;
   const rows = await db.select().from(creaturePhotos).where(inArray(creaturePhotos.creatureId, ids));
   for (const r of rows) {
     try {
-      const jpg = await sharp(r.data).rotate().resize({ width: 1000, height: 1000, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+      // Recorta no enquadramento escolhido no catálogo, já no formato da área da foto
+      // (com sangria), a ~270 dpi.
+      const { data, info } = await sharp(r.data).rotate().toBuffer({ resolveWithObject: true });
+      const crop = crops.get(r.creatureId) ?? DEFAULT_CROP;
+      const jpg = await sharp(data)
+        .extract(cropRect(info.width, info.height, crop))
+        .resize({ width: PHOTO_PX.w, height: PHOTO_PX.h, fit: "cover" })
+        .jpeg({ quality: 80 })
+        .toBuffer();
       map.set(r.creatureId, await doc.embedJpg(jpg));
     } catch {
       // foto ilegível: a carta sai com o placeholder
@@ -284,7 +299,9 @@ export async function buildCardsPdf(creatureList: Creature[], title: string): Pr
   doc.setCreator(APP_NAME);
   doc.setLanguage("pt-BR");
   const fonts = await loadFonts(doc);
-  const photos = await loadPhotos(doc, creatureList.filter((c) => c.hasPhoto).map((c) => c.id));
+  const withPhoto = creatureList.filter((c) => c.hasPhoto);
+  const crops = new Map(withPhoto.map((c) => [c.id, { x: c.cropX, y: c.cropY, zoom: c.cropZoom }]));
+  const photos = await loadPhotos(doc, withPhoto.map((c) => c.id), crops);
 
   const perPage = COLS * ROWS;
   const pages = Math.max(1, Math.ceil(creatureList.length / perPage));

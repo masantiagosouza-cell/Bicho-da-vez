@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { parseCrop } from "@/lib/crop";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { creaturePhotos, creatures, dives, diveSites, participants, trips, type Category } from "@/db/schema";
@@ -231,7 +232,8 @@ export async function saveCreature(_prev: FormState, fd: FormData): Promise<Form
     };
   }
 
-  const values = { commonName, scientificName, tip, category, active };
+  const crop = parseCrop(fd.get("cropX"), fd.get("cropY"), fd.get("cropZoom"));
+  const values = { commonName, scientificName, tip, category, active, cropX: crop.x, cropY: crop.y, cropZoom: crop.zoom };
   const creatureId = id
     ? (await db.update(creatures).set(values).where(eq(creatures.id, id)).returning({ id: creatures.id }))[0]?.id
     : (await db.insert(creatures).values(values).returning({ id: creatures.id }))[0].id;

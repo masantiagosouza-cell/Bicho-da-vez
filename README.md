@@ -57,7 +57,7 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
 | Quando | O que fazer |
 |---|---|
 | Para testar | **Viagens → Criar viagem de demonstração**: 3 mergulhos e 9 participantes fictícios. Entre pelo QR para jogar junto. Depois, **Excluir viagem** no painel. |
-| Uma vez | **Catálogo:** toque em cada criatura e envie sua foto. Revise os nomes científicos e o texto "Sobre o bicho". |
+| Uma vez | **Catálogo:** toque em cada criatura e envie sua foto. Arraste a foto na moldura (e use o zoom) para escolher o enquadramento que sai na carta impressa. Revise os nomes científicos e o texto "Sobre o bicho". |
 | Para imprimir | **Catálogo → Imprimir cartas** (todas ou por categoria), ou **Imprimir cartas** no painel da viagem (só as cartas dos mergulhos dela). |
 | Antes da viagem | **Viagens → Nova viagem:** digite só o nome (ex.: "Angra · Janeiro"). |
 | No início da viagem | Abra a viagem → **Mostrar QR**. Cada participante aponta a câmera, digita nome e sobrenome e já está jogando. |

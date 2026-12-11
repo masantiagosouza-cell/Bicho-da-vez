@@ -22,6 +22,13 @@
       "when": 1796931088962,
       "tag": "0002_sobre_o_bicho",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796952869933,
+      "tag": "0003_enquadramento",
+      "breakpoints": true
     }
   ]
 }
