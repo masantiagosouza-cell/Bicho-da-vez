@@ -1,33 +1,10 @@
 import { cx } from "@/components/ui";
 
-export const BRAND_NAVY = "#0B1D2C";
-
-/** Ícone do app: visor de foto com o peixe-anjo. Desenhado em 100×100. */
+/** Ícone do app: tartaruga no visor de foto (imagem em public/brand/logo.webp). */
 export function LogoIcon({ size = 32, className }: { size?: number; className?: string }) {
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} className={cx("shrink-0", className)} aria-hidden="true">
-      <rect width="100" height="100" rx="22" fill={BRAND_NAVY} />
-      <g fill="none" stroke="#8ECDF2" strokeWidth="5.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 37 V27 A5 5 0 0 1 26 22 H35" />
-        <path d="M65 22 H74 A5 5 0 0 1 79 27 V37" />
-        <path d="M21 63 V73 A5 5 0 0 0 26 78 H35" />
-        <path d="M79 63 V73 A5 5 0 0 1 74 78 H65" />
-      </g>
-      <path d="M38 47 L59 26 L56.5 73 Z" fill="#CFDAE4" />
-      <path
-        d="M29.5 50 C29.5 41 36 36.5 44 36.5 C52 36.5 58.5 43 62 50 C58.5 57 52 63.5 44 63.5 C36 63.5 29.5 59 29.5 50 Z"
-        fill="#FFFFFF"
-      />
-      <path
-        d="M43.5 37.5 C47 43 47 57 43.5 62.5 M50.5 39 C53.5 45 53.5 55 50.5 61"
-        fill="none"
-        stroke="#BFC8D1"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <path d="M61 50 L73 40.5 L68.5 50 L73 59.5 Z" fill="#FFFFFF" />
-      <circle cx="36.5" cy="47.5" r="2.6" fill={BRAND_NAVY} />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/brand/logo.webp" alt="" width={size} height={size} className={cx("shrink-0", className)} draggable={false} />
   );
 }
 

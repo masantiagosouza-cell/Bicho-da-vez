@@ -3,7 +3,7 @@
 @theme {
   --font-sans: var(--font-roboto), system-ui, sans-serif;
   --font-brand: var(--font-outfit), var(--font-roboto), system-ui, sans-serif;
-  --color-brand-navy: #0b1d2c;
+  --color-brand-navy: #0c1e34;
   --color-brand-sky: #8ecdf2;
 
   /* Material 3, semente azul-oceano #00658F */
