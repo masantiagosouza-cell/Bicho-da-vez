@@ -29,6 +29,13 @@
       "when": 1796952869933,
       "tag": "0003_enquadramento",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796983639500,
+      "tag": "0004_remove_enquadramento",
+      "breakpoints": true
     }
   ]
 }

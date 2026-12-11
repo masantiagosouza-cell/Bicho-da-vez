@@ -27,6 +27,7 @@ export async function listTrips() {
 }
 
 export async function getTrip(id: number) {
+  if (!Number.isSafeInteger(id)) return null; // id inválido na URL
   const [trip] = await db.select().from(trips).where(eq(trips.id, id));
   return trip ?? null;
 }
@@ -77,6 +78,7 @@ export async function listCreatures() {
 }
 
 export async function getCreature(id: number) {
+  if (!Number.isSafeInteger(id)) return null; // id inválido na URL
   const [c] = await db.select().from(creatures).where(eq(creatures.id, id));
   return c ?? null;
 }
@@ -131,6 +133,7 @@ export async function diveSightingCount(diveId: number) {
 }
 
 export async function getDive(tripId: number, diveId: number) {
+  if (!Number.isSafeInteger(tripId) || !Number.isSafeInteger(diveId)) return null;
   const [d] = await db.select().from(dives).where(and(eq(dives.id, diveId), eq(dives.tripId, tripId)));
   return d ?? null;
 }

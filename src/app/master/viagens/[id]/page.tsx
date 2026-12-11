@@ -40,23 +40,9 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
           </span>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <Link href={`/master/viagens/${trip.id}/qr`} className={buttonClass("tonal", "whitespace-nowrap px-2 text-[0.95rem]")}>
+          <Link href={`/master/viagens/${trip.id}/qr`} className={buttonClass("tonal", "col-span-2 whitespace-nowrap px-2 text-[0.95rem]")}>
             Mostrar QR
           </Link>
-          {dives.length > 0 ? (
-            <a
-              href={`/master/viagens/${trip.id}/cartas`}
-              target="_blank"
-              rel="noopener"
-              className={buttonClass("outlined", "whitespace-nowrap px-2 text-[0.95rem]")}
-            >
-              Imprimir cartas
-            </a>
-          ) : (
-            <span className={buttonClass("outlined", "pointer-events-none whitespace-nowrap px-2 text-[0.95rem] opacity-50")} aria-disabled="true">
-              Imprimir cartas
-            </span>
-          )}
           <Link href={`/master/viagens/${trip.id}/participantes`} className={buttonClass("outlined", "whitespace-nowrap px-2 text-[0.95rem]")}>
             Participantes
           </Link>

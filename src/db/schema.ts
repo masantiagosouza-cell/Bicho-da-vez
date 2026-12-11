@@ -9,7 +9,6 @@ import {
   customType,
   primaryKey,
   uniqueIndex,
-  real,
 } from "drizzle-orm/pg-core";
 
 const bytea = customType<{ data: Buffer }>({
@@ -33,10 +32,6 @@ export const creatures = pgTable("creature", {
   hasPhoto: boolean("has_photo").notNull().default(false),
   /** Sobe a cada novo upload; vai na URL da foto para invalidar o cache. */
   photoVersion: integer("photo_version").notNull().default(0),
-  /** Enquadramento da foto na carta: centro (0–1) e zoom (1 = foto inteira cobrindo a área). */
-  cropX: real("crop_x").notNull().default(0.5),
-  cropY: real("crop_y").notNull().default(0.5),
-  cropZoom: real("crop_zoom").notNull().default(1),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
