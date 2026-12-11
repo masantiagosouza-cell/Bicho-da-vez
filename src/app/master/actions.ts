@@ -22,7 +22,7 @@ export type FormState = { error?: string; ok?: boolean } | undefined;
 export async function login(_prev: FormState, fd: FormData): Promise<FormState> {
   const password = String(fd.get("password") ?? "");
   if (!process.env.MASTER_PASSWORD) return { error: "A senha do master não foi configurada no servidor." };
-  if (password !== process.env.MASTER_PASSWORD) return { error: "Senha incorreta." };
+  if (password !== process.env.MASTER_PASSWORD) return { error: "Senha incorreta. Tente de novo." };
   const store = await cookies();
   store.set(MASTER_COOKIE, (await masterToken())!, {
     httpOnly: true,

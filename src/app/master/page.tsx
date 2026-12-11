@@ -4,8 +4,7 @@ import { joinNames } from "@/lib/game";
 import { requireMaster } from "@/lib/auth";
 import { APP_NAME } from "@/lib/config";
 import { Card, Page, StatusChip } from "@/components/ui";
-import { Book, Logout } from "@/components/icons";
-import { createDemo, logout } from "./actions";
+import { Book } from "@/components/icons";
 import { NewTripButton } from "./new-trip";
 
 export const metadata = { title: `Viagens · ${APP_NAME}` };
@@ -18,25 +17,13 @@ export default async function TripsPage() {
     <Page>
       <div className="flex items-start justify-between gap-4">
         <h1 className="text-3xl">Viagens</h1>
-        <div className="flex items-center">
-          <Link
-            href="/master/catalogo"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-medium text-primary hover:bg-primary/5"
-          >
-            <Book size={20} />
-            Catálogo
-          </Link>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="inline-flex size-11 items-center justify-center rounded-full text-on-surface-variant hover:bg-on-surface/5"
-              aria-label="Sair do painel"
-              title="Sair"
-            >
-              <Logout size={20} />
-            </button>
-          </form>
-        </div>
+        <Link
+          href="/master/catalogo"
+          className="-mr-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-medium text-primary hover:bg-primary/5"
+        >
+          <Book size={20} />
+          Catálogo
+        </Link>
       </div>
 
       <ul className="mt-6 flex flex-col gap-3">
@@ -67,15 +54,6 @@ export default async function TripsPage() {
       )}
 
       <NewTripButton />
-
-      <form action={createDemo} className="mt-8 text-center">
-        <button type="submit" className="min-h-11 rounded-full px-4 font-medium text-primary hover:bg-primary/5">
-          Criar viagem de demonstração
-        </button>
-        <p className="text-sm text-on-surface-variant">
-          Com 3 mergulhos e 9 participantes fictícios, para testar. Depois é só excluir.
-        </p>
-      </form>
     </Page>
   );
 }

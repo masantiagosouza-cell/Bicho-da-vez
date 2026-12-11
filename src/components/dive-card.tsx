@@ -61,12 +61,12 @@ export function DiveCard({
         <button
           type="button"
           onClick={() => setDetails(true)}
-          aria-label={`Ver foto e detalhes: ${creature.commonName}`}
+          aria-label={`Ampliar foto de ${creature.commonName}`}
           className="relative shrink-0 rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <CreaturePhoto creature={creature} className="size-20 rounded-2xl" />
           <span
-            className="absolute bottom-1 right-1 flex size-6 items-center justify-center rounded-full bg-white/90 text-on-surface"
+            className="pointer-events-none absolute bottom-1 right-1 flex size-6 items-center justify-center rounded-full bg-white/90 text-on-surface"
             aria-hidden="true"
           >
             <Expand size={14} />

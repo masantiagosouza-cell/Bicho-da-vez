@@ -6,6 +6,7 @@ import { CATEGORIES, CATEGORY_LABEL } from "@/lib/game";
 import { BackLink, Page, Stars, buttonClass, cx } from "@/components/ui";
 import { CreaturePhoto } from "@/components/creature-photo";
 import { Plus } from "@/components/icons";
+import { createDemo } from "../actions";
 
 export const metadata = { title: `Catálogo · ${APP_NAME}` };
 
@@ -66,6 +67,20 @@ export default async function CatalogPage() {
           </section>
         );
       })}
+
+      <section className="mt-10 rounded-3xl bg-surface-container px-5 py-4" aria-labelledby="testes-heading">
+        <h2 id="testes-heading" className="text-lg font-medium">
+          Testes
+        </h2>
+        <p className="mt-1 text-sm text-on-surface-variant">
+          Cria uma viagem com 3 mergulhos e 9 participantes fictícios, para testar. Depois é só excluir.
+        </p>
+        <form action={createDemo} className="mt-3">
+          <button type="submit" className={buttonClass("outlined", "min-h-11 px-4")}>
+            Criar viagem de demonstração
+          </button>
+        </form>
+      </section>
     </Page>
   );
 }
