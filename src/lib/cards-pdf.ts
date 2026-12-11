@@ -262,6 +262,12 @@ function drawCropMarks(page: PDFPage, rows: number) {
   }
 }
 
+/** Tamanho em pixels da foto na carta (largura + sangria × altura + sangria, ~270 dpi). */
+const PHOTO_PX = {
+  w: Math.round(((CARD.w + 2 * BLEED) / 25.4) * 270),
+  h: Math.round(((PHOTO_H + BLEED) / 25.4) * 270),
+};
+
 /** Foto reduzida para impressão (~300 dpi na carta): mantém o PDF leve. */
 async function loadPhotos(doc: PDFDocument, ids: number[]) {
   const map = new Map<number, PhotoImg>();
@@ -269,7 +275,14 @@ async function loadPhotos(doc: PDFDocument, ids: number[]) {
   const rows = await db.select().from(creaturePhotos).where(inArray(creaturePhotos.creatureId, ids));
   for (const r of rows) {
     try {
-      const jpg = await sharp(r.data).rotate().resize({ width: 1000, height: 1000, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+      // Recorta já no formato da área da foto (com sangria), centrando no que chama atenção
+      // na imagem (o bicho), a ~270 dpi. Mantém cada foto em ~100 KB, o PDF bem abaixo do
+      // limite de resposta da Vercel (4,5 MB).
+      const jpg = await sharp(r.data)
+        .rotate()
+        .resize({ width: PHOTO_PX.w, height: PHOTO_PX.h, fit: "cover", position: sharp.strategy.attention })
+        .jpeg({ quality: 78, mozjpeg: true })
+        .toBuffer();
       map.set(r.creatureId, await doc.embedJpg(jpg));
     } catch {
       // foto ilegível: a carta sai com o placeholder
