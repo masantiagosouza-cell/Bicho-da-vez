@@ -60,7 +60,7 @@ export function Logo({ icon = 32, text = "text-xl", dark, className }: { icon?: 
 export function LogoStacked({ icon = 96, text = "text-4xl", dark, className }: { icon?: number; text?: string; dark?: boolean; className?: string }) {
   return (
     <span className={cx("flex flex-col items-center gap-4", className)} role="img" aria-label="Bicho da Vez">
-      <LogoIcon size={icon} className="drop-shadow-[0_6px_16px_rgb(11_29_44/0.25)]" />
+      <LogoIcon size={icon} />
       <Wordmark className={text} dark={dark} />
     </span>
   );
