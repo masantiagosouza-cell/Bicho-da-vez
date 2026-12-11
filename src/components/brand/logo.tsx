@@ -1,6 +1,6 @@
 import { cx } from "@/components/ui";
 
-/** Ícone do app: tartaruga no visor de foto (imagem em public/brand/logo.webp). */
+/** Ícone do app: raia no visor de foto (imagem em public/brand/logo.webp). */
 export function LogoIcon({ size = 32, className }: { size?: number; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element

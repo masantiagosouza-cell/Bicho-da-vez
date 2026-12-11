@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "O jogo de avistamentos da viagem de mergulho.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0C1E34",
-    theme_color: "#0C1E34",
+    background_color: "#0B1B32",
+    theme_color: "#0B1B32",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
