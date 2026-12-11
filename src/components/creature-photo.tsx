@@ -13,7 +13,7 @@ export function CreaturePhoto({
   className,
   label = true,
 }: {
-  creature: { id: number; commonName: string; category: Category; photoVersion: number; hasPhoto: boolean; cropX?: number; cropY?: number };
+  creature: { id: number; commonName: string; category: Category; photoVersion: number; hasPhoto: boolean };
   className?: string;
   label?: boolean;
 }) {
@@ -25,7 +25,6 @@ export function CreaturePhoto({
         alt={`Foto: ${creature.commonName}`}
         className={cx("object-cover", BG[creature.category], className)}
         loading="lazy"
-        style={{ objectPosition: `${(creature.cropX ?? 0.5) * 100}% ${(creature.cropY ?? 0.5) * 100}%` }}
       />
     );
   }
