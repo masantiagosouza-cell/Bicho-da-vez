@@ -104,7 +104,7 @@ export default async function DivesPage(props: PageProps<"/v/[code]/mergulhos">)
           {!locked && (
             <p className="mt-4 flex items-center gap-4 rounded-2xl bg-surface-container px-5 py-4 text-on-surface-variant">
               <Users size={28} className="shrink-0 text-primary" />
-              Só vale se a dupla viu junto. Na dúvida, chama o buddy.
+              Só vale se vocês dois viram juntos. Na dúvida, confirme com a dupla.
             </p>
           )}
 
