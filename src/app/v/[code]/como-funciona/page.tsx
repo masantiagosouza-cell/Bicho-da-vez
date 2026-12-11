@@ -9,7 +9,7 @@ export const metadata = { title: `Como funciona · ${APP_NAME}` };
 
 const STEPS = [
   { icon: Waves, title: "Veja as cartas do mergulho", text: "No briefing, o divemaster mostra 3 bichos: um comum, um possível e um raro." },
-  { icon: Users, title: "Procure com sua dupla", text: "Só vale se vocês dois viram juntos. Na dúvida, chama o buddy." },
+  { icon: Users, title: "Procure com sua dupla", text: "Só vale se vocês dois viram juntos. Na dúvida, chama a dupla." },
   { icon: Check, title: "Marque o que viram", text: "De volta ao barco, toque em “Visto?”. Comum vale 1 estrela, possível 2 e raro 3." },
 ];
 
