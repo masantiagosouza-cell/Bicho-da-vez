@@ -12,7 +12,7 @@ export default function Home() {
         href="/master"
         className="mt-12 inline-flex min-h-11 items-center rounded-full px-5 font-medium text-brand-sky hover:bg-white/10"
       >
-        Sou do staff
+        Sou staff
       </Link>
     </main>
   );
