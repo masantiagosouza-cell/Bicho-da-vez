@@ -9,6 +9,7 @@ import {
   customType,
   primaryKey,
   uniqueIndex,
+  index,
 } from "drizzle-orm/pg-core";
 
 const bytea = customType<{ data: Buffer }>({
@@ -119,6 +120,32 @@ export const sightings = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.participantId, t.diveId, t.slot] })],
+);
+
+/** Quem entrou no painel do staff: um registro por login (o cookie guarda o id). */
+export const staffSessions = pgTable("staff_session", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  /** Tipo de aparelho (iPhone, Android, computador…), só para identificar. */
+  device: text("device"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  endedAt: timestamp("ended_at", { withTimezone: true }),
+});
+
+/** Registro do que o staff fez no painel. O texto já sai pronto para ler. */
+export const activity = pgTable(
+  "activity",
+  {
+    id: serial("id").primaryKey(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    staffName: text("staff_name").notNull(),
+    /** Fica nulo se a viagem for excluída; o nome dela continua em tripName. */
+    tripId: integer("trip_id").references(() => trips.id, { onDelete: "set null" }),
+    tripName: text("trip_name"),
+    text: text("text").notNull(),
+  },
+  (t) => [index("activity_at").on(t.at), index("activity_trip").on(t.tripId, t.at)],
 );
 
 export type Category = (typeof categoryEnum.enumValues)[number];

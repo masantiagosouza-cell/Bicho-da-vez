@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireMaster } from "@/lib/auth";
 import { getTrip, listDives, tripRanking } from "@/lib/data";
+import { listActivity } from "@/lib/activity";
+import { ActivityList } from "@/components/activity-list";
 import { APP_NAME } from "@/lib/config";
 import { BackLink, Card, Page, buttonClass } from "@/components/ui";
 import { Plus } from "@/components/icons";
@@ -16,7 +18,7 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
   await requireMaster();
   const trip = await getTrip(Number((await props.params).id));
   if (!trip) notFound();
-  const [dives, ranking] = await Promise.all([listDives(trip.id), tripRanking(trip.id)]);
+  const [dives, ranking, recent] = await Promise.all([listDives(trip.id), tripRanking(trip.id), listActivity({ tripId: trip.id, limit: 5 })]);
   const open = trip.status === "aberta";
 
   return (
@@ -101,6 +103,20 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
           </p>
         </>
       )}
+
+      <section className="mt-10" aria-labelledby="atividade-heading">
+        <div className="mb-3 flex items-center justify-between gap-3 px-1">
+          <h2 id="atividade-heading" className="text-xl">
+            Atividade recente
+          </h2>
+          {recent.length > 0 && (
+            <Link href={`/master/atividade?viagem=${trip.id}`} className={buttonClass("text", "-mr-3 px-3")}>
+              Ver tudo
+            </Link>
+          )}
+        </div>
+        <ActivityList rows={recent} showTrip={false} />
+      </section>
 
       <div className="mt-auto pt-10">
         <TripStatusButton tripId={trip.id} status={trip.status} />

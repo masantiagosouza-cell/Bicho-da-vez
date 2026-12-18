@@ -4,7 +4,7 @@ import { joinNames } from "@/lib/game";
 import { requireMaster } from "@/lib/auth";
 import { APP_NAME } from "@/lib/config";
 import { Card, Page, StatusChip } from "@/components/ui";
-import { Book } from "@/components/icons";
+import { Book, History } from "@/components/icons";
 import { NewTripButton } from "./new-trip";
 
 export const metadata = { title: `Viagens · ${APP_NAME}` };
@@ -15,15 +15,24 @@ export default async function TripsPage() {
 
   return (
     <Page>
-      <div className="flex items-start justify-between gap-4">
+      <div>
         <h1 className="text-3xl">Viagens</h1>
-        <Link
-          href="/master/catalogo"
-          className="-mr-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-medium text-primary hover:bg-primary/5"
-        >
-          <Book size={20} />
-          Catálogo
-        </Link>
+        <div className="-ml-3 mt-1 flex flex-wrap items-center">
+          <Link
+            href="/master/atividade"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-medium text-primary hover:bg-primary/5"
+          >
+            <History size={20} />
+            Atividade
+          </Link>
+          <Link
+            href="/master/catalogo"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 font-medium text-primary hover:bg-primary/5"
+          >
+            <Book size={20} />
+            Catálogo
+          </Link>
+        </div>
       </div>
 
       <ul className="mt-6 flex flex-col gap-3">

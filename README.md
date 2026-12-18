@@ -1,6 +1,6 @@
 # Bicho da Vez
 
-Jogo de avistamentos para viagens de mergulho. Em cada mergulho, o divemaster/instrutor
+Jogo de avistamentos para viagens de mergulho. Em cada mergulho, o staff
 escolhe 3 cartas (comum, possível e rara), e quem avistar uma delas com a dupla
 marca no celular e soma pontos.
 
@@ -58,6 +58,8 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
 |---|---|
 | Para testar | **Viagens → Criar viagem de demonstração**: 3 mergulhos e 9 participantes fictícios. Entre pelo QR para jogar junto. Depois, **Excluir viagem** no painel. |
 | Uma vez | **Catálogo:** toque em cada criatura e envie sua foto. Revise os nomes científicos e o texto "Sobre o bicho". |
+| Entrar no painel | Em `/master`, digite **seu nome** e a senha. O nome fica registrado em tudo o que você fizer. |
+| Quem fez o quê? | **Viagens → Atividade**: quem está conectado (nome, aparelho, último acesso) e as ações recentes. No painel de cada viagem, **Atividade recente** mostra só as daquela viagem. |
 | Antes da viagem | **Viagens → Nova viagem:** digite só o nome (ex.: "Angra · Janeiro"). |
 | No início da viagem | Abra a viagem → **Mostrar QR**. Cada participante aponta a câmera, digita nome e sobrenome e já está jogando. |
 | No barco, antes do briefing | Abra a viagem → **Adicionar mergulho** → escolha o ponto e as 3 cartas → **Salvar e liberar cartas**. |

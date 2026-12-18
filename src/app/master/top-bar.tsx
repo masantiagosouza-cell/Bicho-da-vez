@@ -21,7 +21,7 @@ export function MasterTopBar() {
           </button>
         </form>
       ) : (
-        <span className="rounded-lg bg-surface-container px-2.5 py-1 text-sm font-medium text-on-surface-variant">Divemaster/instrutor</span>
+        <span className="rounded-lg bg-surface-container px-2.5 py-1 text-sm font-medium text-on-surface-variant">Staff</span>
       )}
     </TopBar>
   );

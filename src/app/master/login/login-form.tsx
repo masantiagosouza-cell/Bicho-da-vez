@@ -6,15 +6,32 @@ import { Button } from "@/components/ui";
 import { TextField } from "@/components/text-field";
 import { Eye, EyeOff } from "@/components/icons";
 
-export function LoginForm() {
+export function LoginForm({ defaultName }: { defaultName: string }) {
   const [state, action, pending] = useActionState(login, undefined);
+  const [name, setName] = useState(defaultName);
   const [visible, setVisible] = useState(false);
-  // O erro some quando a pessoa volta a digitar; reaparece se a nova tentativa falhar.
+  // O erro some quando a pessoa volta a digitar no campo; reaparece se a nova tentativa falhar.
   const [typing, setTyping] = useState(false);
-  const error = !typing && !pending ? state?.error : undefined;
+  const error = !typing && !pending ? state : undefined;
 
   return (
     <form action={action} onSubmit={() => setTyping(false)} className="flex flex-col gap-6">
+      <TextField
+        label="Seu nome"
+        name="name"
+        autoComplete="name"
+        autoCapitalize="words"
+        required
+        maxLength={40}
+        autoFocus={!defaultName}
+        value={name}
+        onChange={(e) => {
+          setName(e.target.value);
+          setTyping(true);
+        }}
+        error={error?.field === "name" ? error.error : undefined}
+        hint="Fica registrado no que você fizer no painel."
+      />
       <TextField
         label="Senha"
         name="password"
@@ -24,8 +41,8 @@ export function LoginForm() {
         autoCorrect="off"
         spellCheck={false}
         required
-        autoFocus
-        error={error}
+        autoFocus={!!defaultName}
+        error={error?.field === "password" ? error.error : undefined}
         onChange={() => setTyping(true)}
         trailing={
           <button

@@ -59,7 +59,7 @@ export default async function DivesPage(props: PageProps<"/v/[code]/mergulhos">)
         <section className="mt-10 rounded-3xl bg-surface-container px-6 py-10 text-center">
           <h2 className="text-xl">Nenhum mergulho ainda</h2>
           <p className="mt-2 text-on-surface-variant">
-            As cartas aparecem aqui assim que o divemaster/instrutor montar o mergulho, no barco, antes do briefing.
+            As cartas aparecem aqui assim que o staff montar o mergulho, no barco, antes do briefing.
           </p>
           <Link href={`/v/${trip.joinCode}/ranking`} className="mt-5 inline-block font-medium text-primary underline">
             Ver o ranking
@@ -122,7 +122,7 @@ export default async function DivesPage(props: PageProps<"/v/[code]/mergulhos">)
           </ul>
 
           <p className="mt-5 text-center text-on-surface-variant">
-            {locked ? "Confira o resultado final no Ranking." : "Você pode editar até o divemaster/instrutor encerrar a viagem."}
+            {locked ? "Confira o resultado final no Ranking." : "Você pode editar até o staff encerrar a viagem."}
           </p>
         </>
       )}
