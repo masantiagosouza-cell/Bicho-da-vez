@@ -10,7 +10,7 @@ export default function LoginPage() {
     <Page className="pt-16">
       <LogoStacked icon={72} text="text-3xl" />
       <p className="mb-8 mt-3 text-center text-sm font-medium uppercase tracking-wider text-on-surface-variant">
-        Painel do divemaster
+        Painel do divemaster/instrutor
       </p>
       <LoginForm />
     </Page>

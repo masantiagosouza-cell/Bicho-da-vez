@@ -1,6 +1,6 @@
 # Bicho da Vez
 
-Jogo de avistamentos para viagens de mergulho. Em cada mergulho, o divemaster
+Jogo de avistamentos para viagens de mergulho. Em cada mergulho, o divemaster/instrutor
 escolhe 3 cartas (comum, possível e rara), e quem avistar uma delas com a dupla
 marca no celular e soma pontos.
 
