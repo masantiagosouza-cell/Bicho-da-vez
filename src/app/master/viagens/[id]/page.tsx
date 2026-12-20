@@ -67,7 +67,7 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
                   Mergulho {d.number} · {d.siteName}
                 </h3>
                 <p className="text-on-surface-variant">
-                  {d.cards.comum.commonName} · {d.cards.possivel.commonName} · {d.cards.rara.commonName}
+                  {d.slots.map((s) => d.cards[s]!.commonName).join(" · ")}
                 </p>
                 {d.sightings > 0 && (
                   <p className="mt-1 text-sm text-on-surface-variant">

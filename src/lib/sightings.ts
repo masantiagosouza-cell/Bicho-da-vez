@@ -1,8 +1,9 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { dives, participants, sightings, trips, type Category } from "@/db/schema";
-import { CATEGORIES } from "./game";
+import { dives, participants, sightings, trips, type Slot } from "@/db/schema";
+import { SLOTS } from "./game";
+import { diveSlotIds } from "./dive-cards";
 
 /**
  * Marca ou desmarca um avistamento. Usado pelo participante e pelo master
@@ -11,17 +12,18 @@ import { CATEGORIES } from "./game";
 export async function setSighting(
   participantId: number,
   diveId: number,
-  slot: Category,
+  slot: Slot,
   seen: boolean,
 ): Promise<{ error: string } | { ok: true }> {
-  if (!CATEGORIES.includes(slot)) return { error: "Carta inválida." };
+  if (!SLOTS.includes(slot)) return { error: "Carta inválida." };
   const [row] = await db
-    .select({ status: trips.status })
+    .select({ status: trips.status, dive: dives })
     .from(dives)
     .innerJoin(trips, eq(trips.id, dives.tripId))
     .innerJoin(participants, and(eq(participants.tripId, trips.id), eq(participants.id, participantId)))
     .where(eq(dives.id, diveId));
   if (!row) return { error: "Mergulho não encontrado." };
+  if (diveSlotIds(row.dive)[slot] === undefined) return { error: "Carta inválida." };
   if (row.status === "encerrada") return { error: "A viagem foi encerrada. Os registros estão travados." };
 
   if (seen) {

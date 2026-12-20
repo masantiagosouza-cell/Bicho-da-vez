@@ -1,7 +1,9 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { diveSightingCount, getDive, getTrip, listCreatures, listDives, listSites } from "@/lib/data";
-import type { Category } from "@/db/schema";
+import type { Slot } from "@/db/schema";
+import { SLOTS } from "@/lib/game";
+import { diveSlotIds } from "@/lib/dive-cards";
 
 /** Dados da tela de mergulho (novo ou edição). */
 export async function loadDiveEditor(tripId: number, diveId?: number) {
@@ -14,18 +16,15 @@ export async function loadDiveEditor(tripId: number, diveId?: number) {
 
   const [sites, all, dives] = await Promise.all([listSites(), listCreatures(), listDives(trip.id)]);
 
-  const selected: Record<Category, number | null> = {
-    comum: dive?.commonCreatureId ?? null,
-    possivel: dive?.possibleCreatureId ?? null,
-    rara: dive?.rareCreatureId ?? null,
-  };
+  const ids = dive ? diveSlotIds(dive) : {};
+  const selected = Object.fromEntries(SLOTS.map((s) => [s, ids[s] ?? null])) as Record<Slot, number | null>;
   const selectedIds = new Set(Object.values(selected));
 
   // "Usado no Mergulho N": outros mergulhos desta viagem.
   const usedIn: Record<number, number[]> = {};
   for (const d of dives) {
     if (d.id === dive?.id) continue;
-    for (const c of Object.values(d.cards)) (usedIn[c.id] ??= []).push(d.number);
+    for (const c of Object.values(d.cards)) if (c) (usedIn[c.id] ??= []).push(d.number);
   }
 
   const creatures = all

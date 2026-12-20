@@ -19,7 +19,8 @@ const bytea = customType<{ data: Buffer }>({
 /** Categoria da criatura no catálogo. */
 export const categoryEnum = pgEnum("category", ["comum", "possivel", "rara"]);
 /** Espaço de carta dentro de um mergulho. Os pontos saem do espaço (1, 2, 3). */
-export const slotEnum = pgEnum("slot", ["comum", "possivel", "rara"]);
+/** Lugar da carta no mergulho: 3 comuns, 2 possíveis e 1 rara. Os primeiros nomes vêm da versão de 3 cartas. */
+export const slotEnum = pgEnum("slot", ["comum", "possivel", "rara", "comum2", "comum3", "possivel2"]);
 export const tripStatusEnum = pgEnum("trip_status", ["aberta", "encerrada"]);
 
 export const creatures = pgTable("creature", {
@@ -82,6 +83,10 @@ export const dives = pgTable(
     rareCreatureId: integer("rare_creature_id")
       .notNull()
       .references(() => creatures.id),
+    // Cartas extras (comum 2 e 3, possível 2). Vazias nos mergulhos criados quando eram só 3 cartas.
+    common2CreatureId: integer("common2_creature_id").references(() => creatures.id),
+    common3CreatureId: integer("common3_creature_id").references(() => creatures.id),
+    possible2CreatureId: integer("possible2_creature_id").references(() => creatures.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("dive_trip_number").on(t.tripId, t.number)],
@@ -149,6 +154,7 @@ export const activity = pgTable(
 );
 
 export type Category = (typeof categoryEnum.enumValues)[number];
+export type Slot = (typeof slotEnum.enumValues)[number];
 export type Creature = typeof creatures.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type Dive = typeof dives.$inferSelect;

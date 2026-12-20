@@ -1,7 +1,7 @@
 # Bicho da Vez
 
 Jogo de avistamentos para viagens de mergulho. Em cada mergulho, o staff
-escolhe 3 cartas (comum, possível e rara), e quem avistar uma delas com a dupla
+escolhe 6 cartas (3 comuns, 2 possíveis e 1 rara, todas de bichos diferentes), e quem avistar uma delas com a dupla
 marca no celular e soma pontos.
 
 > **Status:** MVP completo (etapas 1 a 4): painel do master, participante, ranking e encerramento. As cartas impressas são feitas fora do app.
@@ -62,7 +62,7 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
 | Quem fez o quê? | **Viagens → Atividade**: quem está conectado (nome, aparelho, último acesso) e as ações recentes. No painel de cada viagem, **Atividade recente** mostra só as daquela viagem. |
 | Antes da viagem | **Viagens → Nova viagem:** digite só o nome (ex.: "Angra · Janeiro"). |
 | No início da viagem | Abra a viagem → **Mostrar QR**. Cada participante aponta a câmera, digita nome e sobrenome e já está jogando. |
-| No barco, antes do briefing | Abra a viagem → **Adicionar mergulho** → escolha o ponto e as 3 cartas → **Salvar e liberar cartas**. |
+| No barco, antes do briefing | Abra a viagem → **Adicionar mergulho** → escolha o ponto e as 6 cartas → **Salvar e liberar cartas**. |
 | Errou uma carta? | **Editar** no mergulho. Só dá enquanto ninguém marcou nada nele. Depois da primeira marcação, o mergulho fica fixo. |
 | Criou um mergulho por engano? | **Editar → Excluir mergulho**, também só enquanto ninguém marcou nada. Os seguintes são renumerados. |
 | Alguém sem celular? | **Participantes → Adicionar quem está sem celular**. Toque na pessoa para marcar os avistamentos por ela. |

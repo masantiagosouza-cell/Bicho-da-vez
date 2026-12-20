@@ -1,4 +1,4 @@
-import type { Category } from "@/db/schema";
+import type { Category, Slot } from "@/db/schema";
 
 export const CATEGORIES: Category[] = ["comum", "possivel", "rara"];
 
@@ -15,12 +15,29 @@ export const CATEGORY_NOUN: Record<Category, string> = {
   rara: "rara",
 };
 
-/** Pontos por espaço de carta. Comum 1, possível 2, rara 3. */
+/** Pontos por categoria de carta. Comum 1, possível 2, rara 3. */
 export const SLOT_POINTS: Record<Category, number> = {
   comum: 1,
   possivel: 2,
   rara: 3,
 };
+
+/** As 6 cartas de um mergulho, na ordem em que aparecem: 3 comuns, 2 possíveis e 1 rara. */
+export const SLOTS: Slot[] = ["comum", "comum2", "comum3", "possivel", "possivel2", "rara"];
+
+export const SLOT_CATEGORY: Record<Slot, Category> = {
+  comum: "comum",
+  comum2: "comum",
+  comum3: "comum",
+  possivel: "possivel",
+  possivel2: "possivel",
+  rara: "rara",
+};
+
+/** Quantas cartas de cada categoria um mergulho tem. */
+export const CARDS_PER_CATEGORY: Record<Category, number> = { comum: 3, possivel: 2, rara: 1 };
+
+export const slotPoints = (slot: Slot) => SLOT_POINTS[SLOT_CATEGORY[slot]];
 
 /**
  * Normaliza um nome completo para comparação: sem acentos, minúsculo,
@@ -48,7 +65,7 @@ export function shortName(firstName: string, lastName: string): string {
 
 export type RankInput = {
   participantId: number;
-  sightings: { slot: Category }[];
+  sightings: { slot: Slot }[];
 };
 
 export type RankRow = {
@@ -66,8 +83,8 @@ export type RankRow = {
 export function computeRanking(inputs: RankInput[]): RankRow[] {
   const rows = inputs.map((p) => ({
     participantId: p.participantId,
-    points: p.sightings.reduce((sum, s) => sum + SLOT_POINTS[s.slot], 0),
-    rares: p.sightings.filter((s) => s.slot === "rara").length,
+    points: p.sightings.reduce((sum, s) => sum + slotPoints(s.slot), 0),
+    rares: p.sightings.filter((s) => SLOT_CATEGORY[s.slot] === "rara").length,
     position: 0,
   }));
   rows.sort((a, b) => b.points - a.points || b.rares - a.rares);

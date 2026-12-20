@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { participants, type Category } from "@/db/schema";
+import { participants, type Slot } from "@/db/schema";
 import { cleanName, nameKey } from "@/lib/game";
 import { avatarSeed } from "@/lib/avatar";
 import { getTripByCode } from "@/lib/data";
@@ -76,7 +76,7 @@ export async function finishIntro(code: string) {
 export async function toggleSighting(
   code: string,
   diveId: number,
-  slot: Category,
+  slot: Slot,
   seen: boolean,
 ): Promise<{ error?: string }> {
   const { trip, participant } = await getSession(code);

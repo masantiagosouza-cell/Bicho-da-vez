@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { APP_NAME } from "@/lib/config";
-import { CATEGORIES, SLOT_POINTS } from "@/lib/game";
+import { SLOT_CATEGORY, slotPoints } from "@/lib/game";
+import type { Slot } from "@/db/schema";
 import { listDives } from "@/lib/data";
 import { participantMarks } from "@/lib/sightings";
 import { requireParticipant } from "@/lib/participant";
@@ -17,7 +18,7 @@ export default async function DivesPage(props: PageProps<"/v/[code]/mergulhos">)
   const { trip, participant } = await requireParticipant(code);
   const [dives, marks] = await Promise.all([listDives(trip.id), participantMarks(participant.id)]);
   const markSet = new Set(marks);
-  const points = marks.reduce((s, m) => s + SLOT_POINTS[m.split(":")[1] as keyof typeof SLOT_POINTS], 0);
+  const points = marks.reduce((s, m) => s + slotPoints(m.split(":")[1] as Slot), 0);
   const locked = trip.status === "encerrada";
 
   const wanted = Number((await props.searchParams).n);
@@ -109,11 +110,11 @@ export default async function DivesPage(props: PageProps<"/v/[code]/mergulhos">)
           )}
 
           <ul className="mt-4 flex flex-col gap-3">
-            {CATEGORIES.map((slot) => (
+            {dive.slots.map((slot) => (
               <DiveCard
                 key={`${dive.id}-${slot}`}
-                slot={slot}
-                creature={dive.cards[slot]}
+                slot={SLOT_CATEGORY[slot]}
+                creature={dive.cards[slot]!}
                 seen={markSet.has(`${dive.id}:${slot}`)}
                 locked={locked}
                 onToggle={toggleSighting.bind(null, trip.joinCode, dive.id, slot)}

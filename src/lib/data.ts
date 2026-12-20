@@ -1,8 +1,9 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { creatures, dives, diveSites, participants, sightings, trips, type Category } from "@/db/schema";
-import { computeRanking, shortName, winners } from "./game";
+import { creatures, dives, diveSites, participants, sightings, trips, type Creature, type Slot } from "@/db/schema";
+import { SLOTS, computeRanking, shortName, winners } from "./game";
+import { diveSlotIds } from "./dive-cards";
 
 export async function listTrips() {
   const rows = await db
@@ -39,7 +40,7 @@ export async function getTripByCode(code: string) {
 
 export type DiveView = Awaited<ReturnType<typeof listDives>>[number];
 
-/** Mergulhos da viagem, em ordem, com o ponto e as 3 criaturas. */
+/** Mergulhos da viagem, em ordem, com o ponto e as criaturas de cada carta (6; 3 nos mergulhos antigos). */
 export async function listDives(tripId: number) {
   const rows = await db
     .select({
@@ -51,22 +52,24 @@ export async function listDives(tripId: number) {
     .innerJoin(diveSites, eq(diveSites.id, dives.siteId))
     .where(eq(dives.tripId, tripId))
     .orderBy(asc(dives.number));
-  const ids = [...new Set(rows.flatMap((r) => [r.dive.commonCreatureId, r.dive.possibleCreatureId, r.dive.rareCreatureId]))];
+  const ids = [...new Set(rows.flatMap((r) => Object.values(diveSlotIds(r.dive))))];
   const cs = ids.length ? await db.select().from(creatures).where(inArray(creatures.id, ids)) : [];
   const byId = new Map(cs.map((c) => [c.id, c]));
-  return rows.map(({ dive, siteName, sightings: marks }) => ({
+  return rows.map(({ dive, siteName, sightings: marks }) => {
+    const slotIds = diveSlotIds(dive);
+    /** Lugares preenchidos, na ordem de exibição. */
+    const slots = SLOTS.filter((s) => slotIds[s] !== undefined && byId.has(slotIds[s]!));
+    return {
     id: dive.id,
     /** Com marcações, o mergulho não pode mais ser editado. */
     sightings: marks,
     number: dive.number,
     siteId: dive.siteId,
     siteName,
-    cards: {
-      comum: byId.get(dive.commonCreatureId)!,
-      possivel: byId.get(dive.possibleCreatureId)!,
-      rara: byId.get(dive.rareCreatureId)!,
-    },
-  }));
+    slots,
+    cards: Object.fromEntries(slots.map((s) => [s, byId.get(slotIds[s]!)!])) as Partial<Record<Slot, Creature>>,
+  };
+  });
 }
 
 export async function listSites() {
@@ -88,7 +91,9 @@ export async function creatureUsageCount(id: number) {
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(dives)
-    .where(sql`${dives.commonCreatureId} = ${id} or ${dives.possibleCreatureId} = ${id} or ${dives.rareCreatureId} = ${id}`);
+    .where(
+      sql`${id} in (${dives.commonCreatureId}, ${dives.common2CreatureId}, ${dives.common3CreatureId}, ${dives.possibleCreatureId}, ${dives.possible2CreatureId}, ${dives.rareCreatureId})`,
+    );
   return n;
 }
 
@@ -104,7 +109,7 @@ export async function tripRanking(tripId: number) {
         .innerJoin(dives, eq(dives.id, sightings.diveId))
         .where(eq(dives.tripId, tripId))
     : [];
-  const bySlot = new Map<number, { slot: Category }[]>();
+  const bySlot = new Map<number, { slot: Slot }[]>();
   for (const s of ss) {
     if (!bySlot.has(s.participantId)) bySlot.set(s.participantId, []);
     bySlot.get(s.participantId)!.push({ slot: s.slot });

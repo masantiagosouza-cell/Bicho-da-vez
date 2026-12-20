@@ -5,11 +5,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { creaturePhotos, creatures, dives, diveSites, participants, staffSessions, trips, type Category } from "@/db/schema";
+import { creaturePhotos, creatures, dives, diveSites, participants, staffSessions, trips, type Category, type Slot } from "@/db/schema";
 import { STAFF_COOKIE, STAFF_NAME_COOKIE, deviceLabel, requireMaster } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { MASTER_COOKIE, masterToken } from "@/lib/master-token";
-import { CATEGORIES, CATEGORY_LABEL, CATEGORY_NOUN, cleanName, makeJoinCode, nameKey, shortName } from "@/lib/game";
+import { CATEGORIES, CATEGORY_LABEL, SLOTS, SLOT_CATEGORY, cleanName, makeJoinCode, nameKey, shortName } from "@/lib/game";
+import { diveSlotColumns, diveSlotIds } from "@/lib/dive-cards";
 import { avatarSeed } from "@/lib/avatar";
 import { newSessionToken } from "@/lib/participant";
 import { setSighting } from "@/lib/sightings";
@@ -103,7 +104,7 @@ export type SaveDiveInput = {
   diveId?: number;
   siteId?: number;
   newSiteName?: string;
-  cards: Record<Category, number | null>;
+  cards: Record<Slot, number | null>;
 };
 
 export type SaveDiveResult =
@@ -128,11 +129,16 @@ export async function saveDive(input: SaveDiveInput): Promise<SaveDiveResult> {
   if (!siteId) return { error: "Escolha o ponto de mergulho." };
   const [site] = await db.select({ name: diveSites.name }).from(diveSites).where(eq(diveSites.id, siteId));
 
-  // Cartas
-  for (const cat of CATEGORIES) {
-    if (!input.cards[cat]) return { error: `Falta escolher a carta ${CATEGORY_NOUN[cat]}.` };
+  // Cartas: 3 comuns, 2 possíveis e 1 rara, todas diferentes
+  for (const slot of SLOTS) {
+    if (!input.cards[slot]) {
+      const missing = { comum: "as cartas comuns", possivel: "as cartas possíveis", rara: "a carta rara" };
+      return { error: `Falta escolher ${missing[SLOT_CATEGORY[slot]]}.` };
+    }
   }
-  const ids = CATEGORIES.map((c) => input.cards[c]!);
+  const ids = SLOTS.map((s) => input.cards[s]!);
+  if (new Set(ids).size !== ids.length) return { error: "O mesmo bicho foi escolhido duas vezes. Cada carta precisa ser um bicho diferente." };
+  const cards = input.cards as Record<Slot, number>;
   const found = await db.select().from(creatures).where(inArray(creatures.id, ids));
   const byId = new Map(found.map((c) => [c.id, c]));
 
@@ -140,17 +146,14 @@ export async function saveDive(input: SaveDiveInput): Promise<SaveDiveResult> {
     ? (await db.select().from(dives).where(and(eq(dives.id, input.diveId), eq(dives.tripId, trip.id))))[0]
     : undefined;
   if (input.diveId && !existing) return { error: "Mergulho não encontrado." };
-  const previous: Record<Category, number | undefined> = {
-    comum: existing?.commonCreatureId,
-    possivel: existing?.possibleCreatureId,
-    rara: existing?.rareCreatureId,
-  };
+  const previous = new Set(existing ? Object.values(diveSlotIds(existing)) : []);
 
-  for (const cat of CATEGORIES) {
-    const c = byId.get(input.cards[cat]!);
+  for (const slot of SLOTS) {
+    const c = byId.get(cards[slot]);
     if (!c) return { error: "Uma das cartas não existe mais no catálogo." };
     // A carta já salva no mergulho continua válida mesmo se mudou de categoria depois.
-    if (c.category !== cat && previous[cat] !== c.id) {
+    const cat = SLOT_CATEGORY[slot];
+    if (c.category !== cat && !previous.has(c.id)) {
       return { error: `${c.commonName} não é da categoria ${CATEGORY_LABEL[cat]}.` };
     }
   }
@@ -162,14 +165,9 @@ export async function saveDive(input: SaveDiveInput): Promise<SaveDiveResult> {
     }
     await db
       .update(dives)
-      .set({
-        siteId,
-        commonCreatureId: input.cards.comum!,
-        possibleCreatureId: input.cards.possivel!,
-        rareCreatureId: input.cards.rara!,
-      })
+      .set({ siteId, ...diveSlotColumns(cards) })
       .where(eq(dives.id, existing.id));
-    await logActivity(staff, `editou o Mergulho ${existing.number} (${site?.name ?? "?"}): ${cardNames(byId, input.cards)}`, trip);
+    await logActivity(staff, `editou o Mergulho ${existing.number} (${site?.name ?? "?"}): ${cardNames(byId, cards)}`, trip);
     revalidatePath("/", "layout");
     return { ok: true, diveId: existing.id };
   }
@@ -187,12 +185,10 @@ export async function saveDive(input: SaveDiveInput): Promise<SaveDiveResult> {
           tripId: trip.id,
           number: next,
           siteId,
-          commonCreatureId: input.cards.comum!,
-          possibleCreatureId: input.cards.possivel!,
-          rareCreatureId: input.cards.rara!,
+          ...diveSlotColumns(cards),
         })
         .returning({ id: dives.id });
-      await logActivity(staff, `criou o Mergulho ${next} (${site?.name ?? "?"}): ${cardNames(byId, input.cards)}`, trip);
+      await logActivity(staff, `criou o Mergulho ${next} (${site?.name ?? "?"}): ${cardNames(byId, cards)}`, trip);
       revalidatePath("/", "layout");
       return { ok: true, diveId: row.id };
     } catch (e) {
@@ -202,8 +198,8 @@ export async function saveDive(input: SaveDiveInput): Promise<SaveDiveResult> {
   return { error: "Não foi possível salvar. Tente de novo." };
 }
 
-function cardNames(byId: Map<number, { commonName: string }>, cards: SaveDiveInput["cards"]) {
-  return CATEGORIES.map((c) => byId.get(cards[c]!)?.commonName ?? "?").join(", ");
+function cardNames(byId: Map<number, { commonName: string }>, cards: Record<Slot, number>) {
+  return SLOTS.map((s) => byId.get(cards[s])?.commonName ?? "?").join(", ");
 }
 
 /**
@@ -388,7 +384,7 @@ export async function removeParticipant(participantId: number): Promise<FormStat
 export async function masterToggleSighting(
   participantId: number,
   diveId: number,
-  slot: Category,
+  slot: Slot,
   seen: boolean,
 ): Promise<{ error?: string }> {
   const staff = await requireMaster();
@@ -396,7 +392,7 @@ export async function masterToggleSighting(
   if (!("error" in res)) {
     const row = await openTripOf(participantId);
     const [dive] = await db.select().from(dives).where(eq(dives.id, diveId));
-    const creatureId = dive && { comum: dive.commonCreatureId, possivel: dive.possibleCreatureId, rara: dive.rareCreatureId }[slot];
+    const creatureId = dive && diveSlotIds(dive)[slot];
     const [c] = creatureId
       ? await db.select({ name: creatures.commonName }).from(creatures).where(eq(creatures.id, creatureId))
       : [];

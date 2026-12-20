@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { computeRanking, nameKey, shortName, winners, type RankInput } from "./game";
+import type { Slot } from "@/db/schema";
 
-const p = (id: number, ...slots: ("comum" | "possivel" | "rara")[]): RankInput => ({
+const p = (id: number, ...slots: Slot[]): RankInput => ({
   participantId: id,
   sightings: slots.map((slot) => ({ slot })),
 });
@@ -26,6 +27,12 @@ describe("computeRanking", () => {
   it("soma 1, 2 e 3 pontos por espaço", () => {
     const [row] = computeRanking([p(1, "comum", "possivel", "rara")]);
     expect(row.points).toBe(6);
+    expect(row.rares).toBe(1);
+  });
+
+  it("as 6 cartas de um mergulho valem até 10 pontos", () => {
+    const [row] = computeRanking([p(1, "comum", "comum2", "comum3", "possivel", "possivel2", "rara")]);
+    expect(row.points).toBe(10);
     expect(row.rares).toBe(1);
   });
 

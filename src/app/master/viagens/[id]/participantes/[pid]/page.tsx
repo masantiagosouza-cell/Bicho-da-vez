@@ -6,7 +6,7 @@ import { requireMaster } from "@/lib/auth";
 import { getTrip, listDives, tripRanking } from "@/lib/data";
 import { participantMarks } from "@/lib/sightings";
 import { APP_NAME } from "@/lib/config";
-import { CATEGORIES } from "@/lib/game";
+import { SLOT_CATEGORY } from "@/lib/game";
 import { masterToggleSighting } from "@/app/master/actions";
 import { Avatar } from "@/components/avatar";
 import { DiveCard } from "@/components/dive-card";
@@ -56,11 +56,11 @@ export default async function ParticipantPage(props: PageProps<"/master/viagens/
             Mergulho {d.number} · {d.siteName}
           </h3>
           <ul className="flex flex-col gap-2">
-            {CATEGORIES.map((slot) => (
+            {d.slots.map((slot) => (
               <DiveCard
                 key={slot}
-                slot={slot}
-                creature={d.cards[slot]}
+                slot={SLOT_CATEGORY[slot]}
+                creature={d.cards[slot]!}
                 seen={markSet.has(`${d.id}:${slot}`)}
                 locked={locked}
                 onToggle={masterToggleSighting.bind(null, p.id, d.id, slot)}

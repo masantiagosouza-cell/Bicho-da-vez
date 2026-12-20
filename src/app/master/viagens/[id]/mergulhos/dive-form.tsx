@@ -2,16 +2,18 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { Category } from "@/db/schema";
-import { CATEGORIES, CATEGORY_LABEL } from "@/lib/game";
+import type { Category, Slot } from "@/db/schema";
+import { CARDS_PER_CATEGORY, CATEGORIES, CATEGORY_LABEL, SLOTS, SLOT_CATEGORY } from "@/lib/game";
 import { deleteDive, saveDive } from "@/app/master/actions";
-import { BackLink, Button, CategoryChip, cx } from "@/components/ui";
+import { BackLink, Button, CategoryChip, Stars, cx } from "@/components/ui";
 import { CreaturePhoto } from "@/components/creature-photo";
 import { Sheet } from "@/components/sheet";
 import { Check, Plus } from "@/components/icons";
 import type { DiveEditorData } from "./load";
 
 type Creature = DiveEditorData["creatures"][number];
+
+const PLURAL: Record<Category, string> = { comum: "comuns", possivel: "possíveis", rara: "raros" };
 
 const DASHED_THUMB: Record<Category, string> = {
   comum: "border-comum-fg/40 text-comum-fg",
@@ -28,7 +30,7 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
   const [siteId, setSiteId] = useState<number | null>(data.dive?.siteId ?? null);
   const [newSite, setNewSite] = useState<string | null>(null); // null = campo fechado
   const [cards, setCards] = useState(data.selected);
-  const [picking, setPicking] = useState<Category | null>(null);
+  const [picking, setPicking] = useState<Slot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -125,15 +127,21 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
         <h2 id="cards-heading" className="text-xl">
           Cartas do mergulho
         </h2>
-        <p className="text-on-surface-variant">Uma de cada categoria.</p>
-        <ul className="mt-3 divide-y divide-outline-variant/60 overflow-hidden rounded-3xl border border-outline-variant/70 bg-surface-card">
-          {CATEGORIES.map((cat) => {
-            const c = cards[cat] ? byId.get(cards[cat]!) : undefined;
+        <p className="text-on-surface-variant">3 comuns, 2 possíveis e 1 raro, todos diferentes.</p>
+        {CATEGORIES.map((cat) => (
+        <div key={cat} className="mt-4">
+        <h3 className="mb-2 flex items-center gap-2 px-1 font-medium">
+          {CARDS_PER_CATEGORY[cat]} {CARDS_PER_CATEGORY[cat] === 1 ? CATEGORY_LABEL[cat].toLowerCase() : PLURAL[cat]}
+          <Stars category={cat} size={16} />
+        </h3>
+        <ul className="divide-y divide-outline-variant/60 overflow-hidden rounded-3xl border border-outline-variant/70 bg-surface-card">
+          {SLOTS.filter((slot) => SLOT_CATEGORY[slot] === cat).map((slot) => {
+            const c = cards[slot] ? byId.get(cards[slot]!) : undefined;
             return (
-              <li key={cat}>
+              <li key={slot}>
                 <button
                   type="button"
-                  onClick={() => setPicking(cat)}
+                  onClick={() => setPicking(slot)}
                   className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-on-surface/[0.03]"
                 >
                   {c ? (
@@ -142,7 +150,7 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
                     <span
                       className={cx(
                         "flex size-16 shrink-0 items-center justify-center rounded-2xl border-2 border-dashed",
-                        DASHED_THUMB[cat],
+                        DASHED_THUMB[SLOT_CATEGORY[slot]],
                       )}
                       aria-hidden="true"
                     >
@@ -150,7 +158,7 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
                     </span>
                   )}
                   <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-                    <CategoryChip category={cat} />
+                    <CategoryChip category={SLOT_CATEGORY[slot]} />
                     <span className={cx("text-xl", c ? "text-on-surface" : "text-on-surface-variant")}>
                       {c ? c.commonName : "Escolher carta"}
                     </span>
@@ -161,6 +169,8 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
             );
           })}
         </ul>
+        </div>
+        ))}
       </section>
 
       {error && (
@@ -179,20 +189,22 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
           <p className="mt-2 text-center text-sm text-on-surface-variant">
             {editing
               ? "Dá para editar enquanto ninguém marcou nada neste mergulho."
-              : "Ao salvar, as três cartas aparecem para todos os participantes."}
+              : "Ao salvar, as seis cartas aparecem para todos os participantes."}
           </p>
         </div>
       </div>
 
       {picking && (
         <PickCardSheet
-          category={picking}
-          creatures={data.creatures.filter((c) => c.category === picking || c.id === cards[picking])}
+          category={SLOT_CATEGORY[picking]}
+          creatures={data.creatures.filter((c) => c.category === SLOT_CATEGORY[picking] || c.id === cards[picking])}
           current={cards[picking]}
+          taken={new Set(SLOTS.filter((s) => s !== picking && cards[s]).map((s) => cards[s]!))}
           onClose={() => setPicking(null)}
           onConfirm={(id) => {
             setCards((prev) => ({ ...prev, [picking]: id }));
             setPicking(null);
+            setError(null);
           }}
         />
       )}
@@ -205,12 +217,15 @@ function PickCardSheet({
   category,
   creatures,
   current,
+  taken,
   onClose,
   onConfirm,
 }: {
   category: Category;
   creatures: Creature[];
   current: number | null;
+  /** Já escolhidos em outra carta deste mergulho. */
+  taken: Set<number>;
   onClose: () => void;
   onConfirm: (id: number) => void;
 }) {
@@ -228,8 +243,12 @@ function PickCardSheet({
           <label
             key={c.id}
             className={cx(
-              "flex cursor-pointer items-center gap-4 rounded-2xl px-3 py-3",
-              choice === c.id ? "bg-surface-container" : "hover:bg-on-surface/[0.03]",
+              "flex items-center gap-4 rounded-2xl px-3 py-3",
+              taken.has(c.id)
+                ? "cursor-not-allowed opacity-50"
+                : choice === c.id
+                  ? "cursor-pointer bg-surface-container"
+                  : "cursor-pointer hover:bg-on-surface/[0.03]",
             )}
           >
             <CreaturePhoto creature={c} label={false} className="size-16 shrink-0 rounded-xl" />
@@ -237,7 +256,11 @@ function PickCardSheet({
               <span className="text-lg leading-tight">{c.commonName}</span>
               {c.scientificName && <span className="italic text-on-surface-variant">{c.scientificName}</span>}
             </span>
-            {c.usedIn.length > 0 && (
+            {taken.has(c.id) ? (
+              <span className="shrink-0 rounded-lg bg-surface-container px-2.5 py-1 text-sm text-on-surface-variant">
+                Já está neste mergulho
+              </span>
+            ) : c.usedIn.length > 0 && (
               <span className="shrink-0 rounded-lg bg-surface-container px-2.5 py-1 text-sm text-on-surface-variant">
                 Usado no Mergulho {c.usedIn.join(", ")}
               </span>
@@ -247,6 +270,7 @@ function PickCardSheet({
               name="pick"
               value={c.id}
               checked={choice === c.id}
+              disabled={taken.has(c.id)}
               onChange={() => setChoice(c.id)}
               className="size-6 shrink-0 accent-primary"
             />
