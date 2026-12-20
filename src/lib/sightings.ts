@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { dives, participants, sightings, trips, type Slot } from "@/db/schema";
+import { creatures, dives, participants, sightings, trips, tripSightings, type Slot } from "@/db/schema";
 import { SLOTS } from "./game";
 import { diveSlotIds } from "./dive-cards";
 
@@ -43,4 +43,44 @@ export async function participantMarks(participantId: number): Promise<string[]>
     .from(sightings)
     .where(eq(sightings.participantId, participantId));
   return rows.map((r) => `${r.diveId}:${r.slot}`);
+}
+
+/**
+ * Modo "viagem toda": marca ou desmarca um bicho para o participante. Cada
+ * bicho conta uma vez na viagem. Só vale com a viagem aberta.
+ */
+export async function setTripSighting(
+  participantId: number,
+  creatureId: number,
+  seen: boolean,
+): Promise<{ error: string } | { ok: true }> {
+  if (!Number.isSafeInteger(creatureId)) return { error: "Bicho inválido." };
+  const [row] = await db
+    .select({ status: trips.status, mode: trips.mode })
+    .from(participants)
+    .innerJoin(trips, eq(trips.id, participants.tripId))
+    .where(eq(participants.id, participantId));
+  if (!row) return { error: "Participante não encontrado." };
+  if (row.mode !== "viagem") return { error: "Nesta viagem, as marcações são por mergulho." };
+  if (row.status === "encerrada") return { error: "A viagem foi encerrada. Os registros estão travados." };
+
+  if (seen) {
+    const [c] = await db.select({ active: creatures.active }).from(creatures).where(eq(creatures.id, creatureId));
+    if (!c?.active) return { error: "Este bicho não está mais no catálogo." };
+    await db.insert(tripSightings).values({ participantId, creatureId }).onConflictDoNothing();
+  } else {
+    await db
+      .delete(tripSightings)
+      .where(and(eq(tripSightings.participantId, participantId), eq(tripSightings.creatureId, creatureId)));
+  }
+  return { ok: true };
+}
+
+/** Bichos marcados pelo participante no modo "viagem toda". */
+export async function participantCreatureMarks(participantId: number): Promise<number[]> {
+  const rows = await db
+    .select({ id: tripSightings.creatureId })
+    .from(tripSightings)
+    .where(eq(tripSightings.participantId, participantId));
+  return rows.map((r) => r.id);
 }

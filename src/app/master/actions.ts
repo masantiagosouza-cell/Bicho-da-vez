@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { creaturePhotos, creatures, dives, diveSites, participants, staffSessions, trips, type Category, type Slot } from "@/db/schema";
+import { creaturePhotos, creatures, dives, diveSites, participants, staffSessions, trips, type Category, type Slot, type TripMode } from "@/db/schema";
 import { STAFF_COOKIE, STAFF_NAME_COOKIE, deviceLabel, requireMaster } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { MASTER_COOKIE, masterToken } from "@/lib/master-token";
@@ -13,7 +13,7 @@ import { CATEGORIES, CATEGORY_LABEL, SLOTS, SLOT_CATEGORY, cleanName, makeJoinCo
 import { diveSlotColumns, diveSlotIds } from "@/lib/dive-cards";
 import { avatarSeed } from "@/lib/avatar";
 import { newSessionToken } from "@/lib/participant";
-import { setSighting } from "@/lib/sightings";
+import { setSighting, setTripSighting } from "@/lib/sightings";
 import { createDemoTrip } from "@/lib/demo";
 import { creatureUsageCount, diveSightingCount, getTrip } from "@/lib/data";
 
@@ -71,17 +71,18 @@ export async function createTrip(_prev: FormState, fd: FormData): Promise<FormSt
   const name = cleanName(String(fd.get("name") ?? ""));
   if (!name) return { error: "Dê um nome para a viagem." };
   if (name.length > 60) return { error: "Nome muito longo (máximo 60 caracteres)." };
+  const mode: TripMode = fd.get("mode") === "mergulho" ? "mergulho" : "viagem";
 
   let id: number | undefined;
   for (let attempt = 0; attempt < 5 && !id; attempt++) {
     try {
-      const [row] = await db.insert(trips).values({ name, joinCode: makeJoinCode() }).returning({ id: trips.id });
+      const [row] = await db.insert(trips).values({ name, mode, joinCode: makeJoinCode() }).returning({ id: trips.id });
       id = row.id;
     } catch (e) {
       if (attempt === 4) throw e; // colisão de código repetida: improvável
     }
   }
-  await logActivity(staff, "criou a viagem", { id: id!, name });
+  await logActivity(staff, mode === "viagem" ? "criou a viagem (viagem toda)" : "criou a viagem (por mergulho)", { id: id!, name });
   revalidatePath("/master");
   redirect(`/master/viagens/${id}`);
 }
@@ -116,6 +117,7 @@ export async function saveDive(input: SaveDiveInput): Promise<SaveDiveResult> {
   const trip = await getTrip(input.tripId);
   if (!trip) return { error: "Viagem não encontrada." };
   if (trip.status === "encerrada") return { error: "A viagem está encerrada. Reabra para editar." };
+  if (trip.mode !== "mergulho") return { error: "Nesta viagem todos os bichos já valem. Não há mergulhos para montar." };
 
   // Ponto de mergulho
   let siteId = input.siteId;
@@ -291,7 +293,7 @@ export async function saveCreature(_prev: FormState, fd: FormData): Promise<Form
 export async function deleteCreature(id: number): Promise<FormState> {
   const staff = await requireMaster();
   if ((await creatureUsageCount(id)) > 0) {
-    return { error: "Esta criatura já foi usada em mergulhos e não pode ser excluída. Desative-a." };
+    return { error: "Esta criatura já foi usada em viagens e não pode ser excluída. Desative-a." };
   }
   const [gone] = await db.delete(creatures).where(eq(creatures.id, id)).returning({ name: creatures.commonName });
   if (gone) await logActivity(staff, `excluiu ${gone.name} do catálogo`);
@@ -410,6 +412,26 @@ export async function masterToggleSighting(
 }
 
 // ---------- Demonstração e exclusão de viagem ----------
+
+/** Modo "viagem toda": o staff marca um bicho por quem está sem celular. */
+export async function masterToggleCreature(
+  participantId: number,
+  creatureId: number,
+  seen: boolean,
+): Promise<{ error?: string }> {
+  const staff = await requireMaster();
+  const res = await setTripSighting(participantId, creatureId, seen);
+  if (!("error" in res)) {
+    const row = await openTripOf(participantId);
+    const [c] = await db.select({ name: creatures.commonName }).from(creatures).where(eq(creatures.id, creatureId));
+    if (row) {
+      const who = shortName(row.participant.firstName, row.participant.lastName);
+      await logActivity(staff, `${seen ? "marcou" : "desmarcou"} ${c?.name ?? "bicho"} para ${who}`, row.trip);
+    }
+  }
+  revalidatePath("/", "layout");
+  return "error" in res ? { error: res.error } : {};
+}
 
 export async function createDemo() {
   const staff = await requireMaster();

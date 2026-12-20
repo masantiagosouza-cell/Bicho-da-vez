@@ -3,11 +3,12 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { participants } from "@/db/schema";
 import { requireMaster } from "@/lib/auth";
-import { getTrip, listDives, tripRanking } from "@/lib/data";
-import { participantMarks } from "@/lib/sightings";
+import { getTrip, listDives, listTripCreatures, tripRanking } from "@/lib/data";
+import { participantCreatureMarks, participantMarks } from "@/lib/sightings";
 import { APP_NAME } from "@/lib/config";
 import { SLOT_CATEGORY } from "@/lib/game";
-import { masterToggleSighting } from "@/app/master/actions";
+import { masterToggleCreature, masterToggleSighting } from "@/app/master/actions";
+import { CreatureChecklist } from "@/components/creature-checklist";
 import { Avatar } from "@/components/avatar";
 import { DiveCard } from "@/components/dive-card";
 import { BackLink, Page } from "@/components/ui";
@@ -25,7 +26,14 @@ export default async function ParticipantPage(props: PageProps<"/master/viagens/
     .from(participants)
     .where(and(eq(participants.id, Number(pid)), eq(participants.tripId, trip.id)));
   if (!p) notFound();
-  const [dives, marks, ranking] = await Promise.all([listDives(trip.id), participantMarks(p.id), tripRanking(trip.id)]);
+  const byDive = trip.mode === "mergulho";
+  const [dives, marks, creatures, creatureMarks, ranking] = await Promise.all([
+    byDive ? listDives(trip.id) : Promise.resolve([]),
+    byDive ? participantMarks(p.id) : Promise.resolve([]),
+    byDive ? Promise.resolve([]) : listTripCreatures(trip.id),
+    byDive ? Promise.resolve([]) : participantCreatureMarks(p.id),
+    tripRanking(trip.id),
+  ]);
   const markSet = new Set(marks);
   const row = ranking.find((r) => r.participantId === p.id);
   const locked = trip.status === "encerrada";
@@ -49,7 +57,16 @@ export default async function ParticipantPage(props: PageProps<"/master/viagens/
       <p className="text-on-surface-variant">
         {locked ? "Viagem encerrada: reabra para alterar." : "Marque aqui por quem está sem celular."}
       </p>
-      {dives.length === 0 && <p className="mt-3 text-on-surface-variant">Nenhum mergulho ainda.</p>}
+      {!byDive && (
+        <CreatureChecklist
+          compact
+          creatures={creatures}
+          marked={new Set(creatureMarks)}
+          locked={locked}
+          toggle={(cid) => masterToggleCreature.bind(null, p.id, cid)}
+        />
+      )}
+      {byDive && dives.length === 0 && <p className="mt-3 text-on-surface-variant">Nenhum mergulho ainda.</p>}
       {dives.map((d) => (
         <section key={d.id} className="mt-5" aria-label={`Mergulho ${d.number}`}>
           <h3 className="mb-2 font-medium">

@@ -1,8 +1,8 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { creatures, dives, diveSites, participants, sightings, trips, type Creature, type Slot } from "@/db/schema";
-import { SLOTS, computeRanking, shortName, winners } from "./game";
+import { creatures, dives, diveSites, participants, sightings, trips, tripSightings, type Category, type Creature, type Slot } from "@/db/schema";
+import { SLOTS, SLOT_CATEGORY, computeRanking, shortName, winners } from "./game";
 import { diveSlotIds } from "./dive-cards";
 
 export async function listTrips() {
@@ -11,6 +11,7 @@ export async function listTrips() {
       id: trips.id,
       name: trips.name,
       status: trips.status,
+      mode: trips.mode,
       createdAt: trips.createdAt,
       dives: sql<number>`(select count(*)::int from dive d where d.trip_id = "trip"."id")`,
       participants: sql<number>`(select count(*)::int from participant p where p.trip_id = "trip"."id")`,
@@ -86,7 +87,7 @@ export async function getCreature(id: number) {
   return c ?? null;
 }
 
-/** Em quantos mergulhos (de qualquer viagem) a criatura aparece. */
+/** Em quantos mergulhos e avistamentos "viagem toda" (de qualquer viagem) a criatura aparece. */
 export async function creatureUsageCount(id: number) {
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)::int` })
@@ -94,7 +95,28 @@ export async function creatureUsageCount(id: number) {
     .where(
       sql`${id} in (${dives.commonCreatureId}, ${dives.common2CreatureId}, ${dives.common3CreatureId}, ${dives.possibleCreatureId}, ${dives.possible2CreatureId}, ${dives.rareCreatureId})`,
     );
-  return n;
+  const [{ m }] = await db
+    .select({ m: sql<number>`count(*)::int` })
+    .from(tripSightings)
+    .where(eq(tripSightings.creatureId, id));
+  return n + m;
+}
+
+/**
+ * Bichos do modo "viagem toda": os ativos do catálogo, mais algum desativado
+ * que já tenha sido marcado nesta viagem (para não sumir com os pontos).
+ */
+export async function listTripCreatures(tripId: number) {
+  const marked = db
+    .select({ id: tripSightings.creatureId })
+    .from(tripSightings)
+    .innerJoin(participants, eq(participants.id, tripSightings.participantId))
+    .where(eq(participants.tripId, tripId));
+  return db
+    .select()
+    .from(creatures)
+    .where(sql`${creatures.active} or ${creatures.id} in (${marked})`)
+    .orderBy(asc(creatures.category), asc(creatures.commonName));
 }
 
 export type RankingRow = Awaited<ReturnType<typeof tripRanking>>[number];
@@ -109,12 +131,23 @@ export async function tripRanking(tripId: number) {
         .innerJoin(dives, eq(dives.id, sightings.diveId))
         .where(eq(dives.tripId, tripId))
     : [];
-  const bySlot = new Map<number, { slot: Slot }[]>();
-  for (const s of ss) {
-    if (!bySlot.has(s.participantId)) bySlot.set(s.participantId, []);
-    bySlot.get(s.participantId)!.push({ slot: s.slot });
-  }
-  const ranking = computeRanking(ps.map((p) => ({ participantId: p.id, sightings: bySlot.get(p.id) ?? [] })));
+  // Avistamentos do modo "viagem toda": a categoria vem do bicho.
+  const ts = ps.length
+    ? await db
+        .select({ participantId: tripSightings.participantId, category: creatures.category })
+        .from(tripSightings)
+        .innerJoin(creatures, eq(creatures.id, tripSightings.creatureId))
+        .innerJoin(participants, eq(participants.id, tripSightings.participantId))
+        .where(eq(participants.tripId, tripId))
+    : [];
+  const byParticipant = new Map<number, { category: Category }[]>();
+  const add = (participantId: number, category: Category) => {
+    if (!byParticipant.has(participantId)) byParticipant.set(participantId, []);
+    byParticipant.get(participantId)!.push({ category });
+  };
+  for (const s of ss) add(s.participantId, SLOT_CATEGORY[s.slot]);
+  for (const s of ts) add(s.participantId, s.category);
+  const ranking = computeRanking(ps.map((p) => ({ participantId: p.id, sightings: byParticipant.get(p.id) ?? [] })));
   const byId = new Map(ps.map((p) => [p.id, p]));
   return ranking.map((r) => {
     const p = byId.get(r.participantId)!;

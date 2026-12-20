@@ -50,6 +50,13 @@
       "when": 1797761907967,
       "tag": "0006_seis_cartas",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797794056107,
+      "tag": "0007_viagem_toda",
+      "breakpoints": true
     }
   ]
 }

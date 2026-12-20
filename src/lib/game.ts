@@ -1,4 +1,4 @@
-import type { Category, Slot } from "@/db/schema";
+import type { Category, Slot, TripMode } from "@/db/schema";
 
 export const CATEGORIES: Category[] = ["comum", "possivel", "rara"];
 
@@ -7,6 +7,9 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   possivel: "Possível",
   rara: "Raro",
 };
+
+/** "3 comuns", "2 possíveis", "7 raros". */
+export const CATEGORY_PLURAL: Record<Category, string> = { comum: "comuns", possivel: "possíveis", rara: "raros" };
 
 /** Para frases: "a carta rara", "a carta possível". */
 export const CATEGORY_NOUN: Record<Category, string> = {
@@ -39,6 +42,11 @@ export const CARDS_PER_CATEGORY: Record<Category, number> = { comum: 3, possivel
 
 export const slotPoints = (slot: Slot) => SLOT_POINTS[SLOT_CATEGORY[slot]];
 
+/** Tela principal do participante: a lista de bichos (viagem toda) ou os mergulhos. */
+export function gamePath(trip: { joinCode: string; mode: TripMode }): string {
+  return `/v/${trip.joinCode}/${trip.mode === "viagem" ? "bichos" : "mergulhos"}`;
+}
+
 /**
  * Normaliza um nome completo para comparação: sem acentos, minúsculo,
  * espaços colapsados. "Ána  PEREIRA" e "ana pereira" viram a mesma chave.
@@ -65,7 +73,8 @@ export function shortName(firstName: string, lastName: string): string {
 
 export type RankInput = {
   participantId: number;
-  sightings: { slot: Slot }[];
+  /** Categoria de cada avistamento (da carta no modo por mergulho, do bicho no modo viagem toda). */
+  sightings: { category: Category }[];
 };
 
 export type RankRow = {
@@ -83,8 +92,8 @@ export type RankRow = {
 export function computeRanking(inputs: RankInput[]): RankRow[] {
   const rows = inputs.map((p) => ({
     participantId: p.participantId,
-    points: p.sightings.reduce((sum, s) => sum + slotPoints(s.slot), 0),
-    rares: p.sightings.filter((s) => SLOT_CATEGORY[s.slot] === "rara").length,
+    points: p.sightings.reduce((sum, s) => sum + SLOT_POINTS[s.category], 0),
+    rares: p.sightings.filter((s) => s.category === "rara").length,
     position: 0,
   }));
   rows.sort((a, b) => b.points - a.points || b.rares - a.rares);

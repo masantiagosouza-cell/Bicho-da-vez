@@ -5,7 +5,16 @@ import { deleteTrip, setTripStatus } from "../../actions";
 import { Button } from "@/components/ui";
 import { Sheet } from "@/components/sheet";
 
-export function TripStatusButton({ tripId, status }: { tripId: number; status: "aberta" | "encerrada" }) {
+export function TripStatusButton({
+  tripId,
+  status,
+  hasDives,
+}: {
+  tripId: number;
+  status: "aberta" | "encerrada";
+  /** Modo por mergulho: reabrir também libera a edição dos mergulhos. */
+  hasDives: boolean;
+}) {
   const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
   const closing = status === "aberta";
@@ -24,7 +33,9 @@ export function TripStatusButton({ tripId, status }: { tripId: number; status: "
       <p className="mt-3 text-center text-sm text-on-surface-variant">
         {closing
           ? "Ao encerrar, o ranking congela e ninguém mais edita. Você pode reabrir depois."
-          : "Reabrindo, os participantes voltam a poder marcar e você pode editar os mergulhos."}
+          : hasDives
+            ? "Reabrindo, os participantes voltam a poder marcar e você pode editar os mergulhos."
+            : "Reabrindo, os participantes voltam a poder marcar."}
       </p>
       <Sheet
         open={confirming}

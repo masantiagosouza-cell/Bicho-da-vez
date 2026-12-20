@@ -19,8 +19,8 @@ export default async function MasterRankingPage(props: PageProps<"/master/viagen
       {trip.status === "aberta" && <AutoRefresh seconds={20} />}
       <BackLink href={`/master/viagens/${trip.id}`} label={trip.name} />
       <p className="mt-2 text-sm font-medium uppercase tracking-wider text-on-surface-variant">
-        {ranking.length} {ranking.length === 1 ? "participante" : "participantes"} · {dives.length}{" "}
-        {dives.length === 1 ? "mergulho" : "mergulhos"}
+        {ranking.length} {ranking.length === 1 ? "participante" : "participantes"} ·{" "}
+        {trip.mode === "viagem" ? "viagem toda" : `${dives.length} ${dives.length === 1 ? "mergulho" : "mergulhos"}`}
       </p>
       <h1 className="text-3xl">Ranking</h1>
       <RankingView ranking={ranking} closed={trip.status === "encerrada"} />

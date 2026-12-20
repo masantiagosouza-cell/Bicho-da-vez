@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { APP_NAME } from "@/lib/config";
-import { SLOT_CATEGORY, slotPoints } from "@/lib/game";
+import { SLOT_CATEGORY, gamePath, slotPoints } from "@/lib/game";
 import type { Slot } from "@/db/schema";
 import { listDives } from "@/lib/data";
 import { participantMarks } from "@/lib/sightings";
@@ -16,6 +17,7 @@ export const metadata = { title: `Mergulhos · ${APP_NAME}` };
 export default async function DivesPage(props: PageProps<"/v/[code]/mergulhos">) {
   const { code } = await props.params;
   const { trip, participant } = await requireParticipant(code);
+  if (trip.mode === "viagem") redirect(gamePath(trip));
   const [dives, marks] = await Promise.all([listDives(trip.id), participantMarks(participant.id)]);
   const markSet = new Set(marks);
   const points = marks.reduce((s, m) => s + slotPoints(m.split(":")[1] as Slot), 0);

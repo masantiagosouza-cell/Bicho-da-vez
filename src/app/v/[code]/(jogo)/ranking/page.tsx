@@ -15,7 +15,8 @@ export default async function RankingPage(props: PageProps<"/v/[code]/ranking">)
     <main className="mx-auto w-full max-w-lg px-4 pt-6">
       {trip.status === "aberta" && <AutoRefresh />}
       <p className="text-sm font-medium uppercase tracking-wider text-on-surface-variant">
-        {trip.name} · {dives.length} {dives.length === 1 ? "mergulho" : "mergulhos"}
+        {trip.name}
+        {trip.mode === "mergulho" && ` · ${dives.length} ${dives.length === 1 ? "mergulho" : "mergulhos"}`}
       </p>
       <h1 className="text-3xl">Ranking</h1>
       <RankingView ranking={ranking} meId={participant.id} closed={trip.status === "encerrada"} />

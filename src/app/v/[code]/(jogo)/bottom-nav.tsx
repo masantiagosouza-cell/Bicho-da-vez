@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Person, Podium, Waves } from "@/components/icons";
+import { Fish, Person, Podium, Waves } from "@/components/icons";
+import type { TripMode } from "@/db/schema";
 import { cx } from "@/components/ui";
 
-export function BottomNav({ code }: { code: string }) {
+export function BottomNav({ code, mode }: { code: string; mode: TripMode }) {
   const pathname = usePathname();
   const items = [
-    { href: `/v/${code}/mergulhos`, label: "Mergulhos", icon: Waves },
+    mode === "viagem"
+      ? { href: `/v/${code}/bichos`, label: "Bichos", icon: Fish }
+      : { href: `/v/${code}/mergulhos`, label: "Mergulhos", icon: Waves },
     { href: `/v/${code}/ranking`, label: "Ranking", icon: Podium },
     { href: `/v/${code}/perfil`, label: "Perfil", icon: Person },
   ];

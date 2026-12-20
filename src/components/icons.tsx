@@ -57,6 +57,13 @@ export const Waves = (p: P) => (
     <path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5S16 18 18 18s2-1.5 4-1.5" />
   </Icon>
 );
+export const Fish = (p: P) => (
+  <Icon {...p}>
+    <path d="M3 12c2.5-4 6-6 10-6 4 0 7 3 8 6-1 3-4 6-8 6-4 0-7.5-2-10-6z" />
+    <path d="M3 12l-1-3M3 12l-1 3" />
+    <circle cx="16.5" cy="10.5" r="0.6" fill="currentColor" />
+  </Icon>
+);
 export const Podium = (p: P) => (
   <Icon {...p}>
     <path d="M9 20V5h6v15M3 20v-9h6M15 20v-6h6v6M2 20h20" />

@@ -73,7 +73,7 @@ export default async function CatalogPage() {
           Testes
         </h2>
         <p className="mt-1 text-sm text-on-surface-variant">
-          Cria uma viagem com 3 mergulhos e 9 participantes fictícios, para testar. Depois é só excluir.
+          Cria uma viagem (modo viagem toda) com 9 participantes fictícios, para testar. Depois é só excluir.
         </p>
         <form action={createDemo} className="mt-3">
           <button type="submit" className={buttonClass("outlined", "min-h-11 px-4")}>

@@ -1,8 +1,13 @@
 # Bicho da Vez
 
-Jogo de avistamentos para viagens de mergulho. Em cada mergulho, o staff
-escolhe 6 cartas (3 comuns, 2 possíveis e 1 rara, todas de bichos diferentes), e quem avistar uma delas com a dupla
-marca no celular e soma pontos.
+Jogo de avistamentos para viagens de mergulho. Quem avistar um bicho com a
+dupla marca no celular e soma pontos (comum 1, possível 2, raro 3). Cada viagem
+tem um de dois modos:
+
+- **Viagem toda** (padrão): todos os bichos ativos do catálogo valem a viagem
+  inteira, e cada um conta uma vez. Ideal para viagens curtas.
+- **Por mergulho**: em cada mergulho, o staff escolhe 6 cartas (3 comuns, 2
+  possíveis e 1 rara, todas de bichos diferentes). Para viagens longas.
 
 > **Status:** MVP completo (etapas 1 a 4): painel do master, participante, ranking e encerramento. As cartas impressas são feitas fora do app.
 
@@ -56,13 +61,13 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
 
 | Quando | O que fazer |
 |---|---|
-| Para testar | **Viagens → Criar viagem de demonstração**: 3 mergulhos e 9 participantes fictícios. Entre pelo QR para jogar junto. Depois, **Excluir viagem** no painel. |
+| Para testar | **Catálogo → Criar viagem de demonstração**: viagem toda, com 9 participantes fictícios. Entre pelo QR para jogar junto. Depois, **Excluir viagem** no painel. |
 | Uma vez | **Catálogo:** toque em cada criatura e envie sua foto. Revise os nomes científicos e o texto "Sobre o bicho". |
 | Entrar no painel | Em `/master`, digite **seu nome** e a senha. O nome fica registrado em tudo o que você fizer. |
 | Quem fez o quê? | **Viagens → Atividade**: quem está conectado (nome, aparelho, último acesso) e as ações recentes. No painel de cada viagem, **Atividade recente** mostra só as daquela viagem. |
-| Antes da viagem | **Viagens → Nova viagem:** digite só o nome (ex.: "Angra · Janeiro"). |
+| Antes da viagem | **Viagens → Nova viagem:** digite o nome (ex.: "Angra · Janeiro") e escolha **Viagem toda** ou **Por mergulho**. |
 | No início da viagem | Abra a viagem → **Mostrar QR**. Cada participante aponta a câmera, digita nome e sobrenome e já está jogando. |
-| No barco, antes do briefing | Abra a viagem → **Adicionar mergulho** → escolha o ponto e as 6 cartas → **Salvar e liberar cartas**. |
+| No barco, antes do briefing (só no modo por mergulho) | Abra a viagem → **Adicionar mergulho** → escolha o ponto e as 6 cartas → **Salvar e liberar cartas**. |
 | Errou uma carta? | **Editar** no mergulho. Só dá enquanto ninguém marcou nada nele. Depois da primeira marcação, o mergulho fica fixo. |
 | Criou um mergulho por engano? | **Editar → Excluir mergulho**, também só enquanto ninguém marcou nada. Os seguintes são renumerados. |
 | Alguém sem celular? | **Participantes → Adicionar quem está sem celular**. Toque na pessoa para marcar os avistamentos por ela. |
@@ -77,9 +82,11 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
   aparecem sozinhos em até ~15 segundos (ou na hora, ao voltar para o app).
 - Trocou de celular? O participante entra de novo com o mesmo nome e sobrenome
   (maiúsculas e acentos não importam) e os pontos voltam.
-- Uma criatura já usada em algum mergulho não pode ser excluída, só
-  **desativada**. Desativada, ela some da escolha de cartas e continua nos
-  mergulhos antigos.
+- Uma criatura já usada em alguma viagem não pode ser excluída, só
+  **desativada**. Desativada, ela some da escolha de cartas e da lista de
+  bichos, mas continua valendo para quem já a marcou.
+- Viagens criadas antes do modo "viagem toda" que já tinham mergulhos
+  continuam no modo por mergulho.
 
 ---
 

@@ -22,6 +22,11 @@ export const categoryEnum = pgEnum("category", ["comum", "possivel", "rara"]);
 /** Lugar da carta no mergulho: 3 comuns, 2 possíveis e 1 rara. Os primeiros nomes vêm da versão de 3 cartas. */
 export const slotEnum = pgEnum("slot", ["comum", "possivel", "rara", "comum2", "comum3", "possivel2"]);
 export const tripStatusEnum = pgEnum("trip_status", ["aberta", "encerrada"]);
+/**
+ * Como a viagem pontua. "viagem": todos os bichos ativos do catálogo valem a
+ * viagem inteira, cada um marcado uma vez. "mergulho": 6 cartas por mergulho.
+ */
+export const tripModeEnum = pgEnum("trip_mode", ["viagem", "mergulho"]);
 
 export const creatures = pgTable("creature", {
   id: serial("id").primaryKey(),
@@ -53,6 +58,7 @@ export const trips = pgTable("trip", {
   name: text("name").notNull(),
   joinCode: text("join_code").notNull().unique(),
   status: tripStatusEnum("status").notNull().default("aberta"),
+  mode: tripModeEnum("mode").notNull().default("viagem"),
   closedAt: timestamp("closed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -127,6 +133,21 @@ export const sightings = pgTable(
   (t) => [primaryKey({ columns: [t.participantId, t.diveId, t.slot] })],
 );
 
+/** Avistamento no modo "viagem toda": o bicho conta uma vez por participante na viagem. */
+export const tripSightings = pgTable(
+  "trip_sighting",
+  {
+    participantId: integer("participant_id")
+      .notNull()
+      .references(() => participants.id, { onDelete: "cascade" }),
+    creatureId: integer("creature_id")
+      .notNull()
+      .references(() => creatures.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.participantId, t.creatureId] })],
+);
+
 /** Quem entrou no painel do staff: um registro por login (o cookie guarda o id). */
 export const staffSessions = pgTable("staff_session", {
   id: text("id").primaryKey(),
@@ -155,6 +176,7 @@ export const activity = pgTable(
 
 export type Category = (typeof categoryEnum.enumValues)[number];
 export type Slot = (typeof slotEnum.enumValues)[number];
+export type TripMode = (typeof tripModeEnum.enumValues)[number];
 export type Creature = typeof creatures.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type Dive = typeof dives.$inferSelect;

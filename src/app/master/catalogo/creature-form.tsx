@@ -159,7 +159,7 @@ export function CreatureForm({ creature, usage }: { creature: Creature | null; u
         <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-2xl bg-surface-container px-4 py-3">
           <span>
             <span className="block font-medium">Ativa</span>
-            <span className="text-sm text-on-surface-variant">Desativada, some da escolha de cartas.</span>
+            <span className="text-sm text-on-surface-variant">Desativada, some da escolha de cartas e da lista de bichos das próximas marcações.</span>
           </span>
           <input type="hidden" name="active" value="false" />
           <input
@@ -195,7 +195,7 @@ function DeleteCreature({ id, name, usage }: { id: number; name: string; usage: 
   if (usage > 0) {
     return (
       <p className="mt-8 text-center text-sm text-on-surface-variant">
-        Usada em {usage} {usage === 1 ? "mergulho" : "mergulhos"}: não pode ser excluída, só desativada.
+        Já foi usada em viagens: não pode ser excluída, só desativada.
       </p>
     );
   }

@@ -43,7 +43,7 @@ export default async function TripsPage() {
                 <div className="min-w-0">
                   <h2 className="truncate text-xl">{t.name}</h2>
                   <p className="text-on-surface-variant">
-                    {t.dives} {t.dives === 1 ? "mergulho" : "mergulhos"} ·{" "}
+                    {t.mode === "viagem" ? "Viagem toda" : `${t.dives} ${t.dives === 1 ? "mergulho" : "mergulhos"}`} ·{" "}
                     {t.status === "encerrada"
                       ? t.champions.length === 0
                         ? "sem pontuação"

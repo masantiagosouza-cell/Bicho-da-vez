@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireMaster } from "@/lib/auth";
-import { getTrip, listDives, tripRanking } from "@/lib/data";
+import { getTrip, listDives, listTripCreatures, tripRanking } from "@/lib/data";
+import { CATEGORIES, CATEGORY_LABEL, CATEGORY_PLURAL } from "@/lib/game";
 import { listActivity } from "@/lib/activity";
 import { ActivityList } from "@/components/activity-list";
 import { APP_NAME } from "@/lib/config";
@@ -18,8 +19,18 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
   await requireMaster();
   const trip = await getTrip(Number((await props.params).id));
   if (!trip) notFound();
-  const [dives, ranking, recent] = await Promise.all([listDives(trip.id), tripRanking(trip.id), listActivity({ tripId: trip.id, limit: 5 })]);
+  const byDive = trip.mode === "mergulho";
+  const [dives, creatures, ranking, recent] = await Promise.all([
+    byDive ? listDives(trip.id) : Promise.resolve([]),
+    byDive ? Promise.resolve([]) : listTripCreatures(trip.id),
+    tripRanking(trip.id),
+    listActivity({ tripId: trip.id, limit: 5 }),
+  ]);
   const open = trip.status === "aberta";
+  const perCategory = CATEGORIES.map((c) => {
+    const n = creatures.filter((x) => x.category === c).length;
+    return `${n} ${n === 1 ? CATEGORY_LABEL[c].toLowerCase() : CATEGORY_PLURAL[c]}`;
+  });
 
   return (
     <Page className="flex min-h-dvh flex-col">
@@ -54,6 +65,26 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
         </div>
       </Card>
 
+      {!byDive && (
+        <section className="mt-8" aria-labelledby="bichos-heading">
+          <h2 id="bichos-heading" className="text-xl">
+            Viagem toda
+          </h2>
+          <Card className="mt-3 px-6 py-5">
+            <p className="text-lg font-medium">{creatures.length} bichos valem a viagem inteira</p>
+            <p className="mt-1 text-on-surface-variant">
+              {perCategory[0]}, {perCategory[1]} e {perCategory[2]}. São os ativos do catálogo; cada participante marca
+              cada bicho uma vez.
+            </p>
+            <Link href="/master/catalogo" className={buttonClass("text", "-ml-4 mt-2 px-4")}>
+              Ver catálogo
+            </Link>
+          </Card>
+        </section>
+      )}
+
+      {byDive && (
+      <>
       <h2 className="mt-8 text-xl">Mergulhos</h2>
       {dives.length === 0 && (
         <p className="mt-2 text-on-surface-variant">Nenhum mergulho ainda.</p>
@@ -103,6 +134,8 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
           </p>
         </>
       )}
+      </>
+      )}
 
       <section className="mt-10" aria-labelledby="atividade-heading">
         <div className="mb-3 flex items-center justify-between gap-3 px-1">
@@ -119,7 +152,7 @@ export default async function TripPanel(props: PageProps<"/master/viagens/[id]">
       </section>
 
       <div className="mt-auto pt-10">
-        <TripStatusButton tripId={trip.id} status={trip.status} />
+        <TripStatusButton tripId={trip.id} status={trip.status} hasDives={byDive} />
         <DeleteTripButton tripId={trip.id} name={trip.name} />
       </div>
     </Page>

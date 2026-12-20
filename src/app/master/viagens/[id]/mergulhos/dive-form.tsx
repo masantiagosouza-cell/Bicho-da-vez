@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Category, Slot } from "@/db/schema";
-import { CARDS_PER_CATEGORY, CATEGORIES, CATEGORY_LABEL, SLOTS, SLOT_CATEGORY } from "@/lib/game";
+import { CARDS_PER_CATEGORY, CATEGORIES, CATEGORY_LABEL, CATEGORY_PLURAL, SLOTS, SLOT_CATEGORY } from "@/lib/game";
 import { deleteDive, saveDive } from "@/app/master/actions";
 import { BackLink, Button, CategoryChip, Stars, cx } from "@/components/ui";
 import { CreaturePhoto } from "@/components/creature-photo";
@@ -12,8 +12,6 @@ import { Check, Plus } from "@/components/icons";
 import type { DiveEditorData } from "./load";
 
 type Creature = DiveEditorData["creatures"][number];
-
-const PLURAL: Record<Category, string> = { comum: "comuns", possivel: "possíveis", rara: "raros" };
 
 const DASHED_THUMB: Record<Category, string> = {
   comum: "border-comum-fg/40 text-comum-fg",
@@ -131,7 +129,7 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
         {CATEGORIES.map((cat) => (
         <div key={cat} className="mt-4">
         <h3 className="mb-2 flex items-center gap-2 px-1 font-medium">
-          {CARDS_PER_CATEGORY[cat]} {CARDS_PER_CATEGORY[cat] === 1 ? CATEGORY_LABEL[cat].toLowerCase() : PLURAL[cat]}
+          {CARDS_PER_CATEGORY[cat]} {CARDS_PER_CATEGORY[cat] === 1 ? CATEGORY_LABEL[cat].toLowerCase() : CATEGORY_PLURAL[cat]}
           <Stars category={cat} size={16} />
         </h3>
         <ul className="divide-y divide-outline-variant/60 overflow-hidden rounded-3xl border border-outline-variant/70 bg-surface-card">

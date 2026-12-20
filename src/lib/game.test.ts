@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { computeRanking, nameKey, shortName, winners, type RankInput } from "./game";
+import { SLOT_CATEGORY, computeRanking, nameKey, shortName, winners, type RankInput } from "./game";
 import type { Slot } from "@/db/schema";
 
 const p = (id: number, ...slots: Slot[]): RankInput => ({
   participantId: id,
-  sightings: slots.map((slot) => ({ slot })),
+  sightings: slots.map((slot) => ({ category: SLOT_CATEGORY[slot] })),
 });
 
 describe("nameKey", () => {

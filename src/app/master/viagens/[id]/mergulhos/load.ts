@@ -9,7 +9,7 @@ import { diveSlotIds } from "@/lib/dive-cards";
 export async function loadDiveEditor(tripId: number, diveId?: number) {
   const trip = await getTrip(tripId);
   if (!trip) notFound();
-  if (trip.status === "encerrada") redirect(`/master/viagens/${trip.id}`);
+  if (trip.status === "encerrada" || trip.mode !== "mergulho") redirect(`/master/viagens/${trip.id}`);
   const dive = diveId ? await getDive(trip.id, diveId) : null;
   if (diveId && !dive) notFound();
   if (dive && (await diveSightingCount(dive.id)) > 0) redirect(`/master/viagens/${trip.id}`);

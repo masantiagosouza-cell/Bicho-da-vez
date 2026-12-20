@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { APP_NAME } from "@/lib/config";
+import { gamePath } from "@/lib/game";
 import { getSession } from "@/lib/participant";
 import { LogoStacked } from "@/components/brand/logo";
 import { JoinForm } from "./join-form";
@@ -12,7 +13,7 @@ export async function generateMetadata(props: PageProps<"/v/[code]">) {
 export default async function JoinPage(props: PageProps<"/v/[code]">) {
   const { trip, participant } = await getSession((await props.params).code);
   if (!trip) notFound();
-  if (participant) redirect(`/v/${trip.joinCode}/${trip.status === "encerrada" ? "ranking" : "mergulhos"}`);
+  if (participant) redirect(trip.status === "encerrada" ? `/v/${trip.joinCode}/ranking` : gamePath(trip));
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col px-6 pb-8 pt-12">
