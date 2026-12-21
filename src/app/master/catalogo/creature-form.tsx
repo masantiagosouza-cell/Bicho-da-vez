@@ -1,8 +1,8 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState, useTransition } from "react";
-import type { Category, Creature } from "@/db/schema";
-import { CATEGORIES } from "@/lib/game";
+import type { Category, Creature, CreatureGroup } from "@/db/schema";
+import { CATEGORIES, GROUPS, GROUP_HINT, GROUP_LABEL } from "@/lib/game";
 import { resizeImage } from "@/lib/resize-image";
 import { deleteCreature, saveCreature } from "@/app/master/actions";
 import { BackLink, Button, CategoryChip, Page, Stars, cx } from "@/components/ui";
@@ -20,6 +20,8 @@ const PHOTO_BG: Record<Category, string> = {
 export function CreatureForm({ creature, usage }: { creature: Creature | null; usage: number }) {
   const [state, formAction, pending] = useActionState(saveCreature, undefined);
   const [category, setCategory] = useState<Category>(creature?.category ?? "comum");
+  // Controlados: o formulário é limpo depois da ação, as escolhas não podem voltar sozinhas.
+  const [group, setGroup] = useState<CreatureGroup>(creature?.group ?? "peixe");
   const [photo, setPhoto] = useState<{ blob: Blob; width: number; height: number } | null>(null);
   const [preview, setPreview] = useState<string | null>(creature?.hasPhoto ? photoUrl(creature) : null);
   const [removePhoto, setRemovePhoto] = useState(false);
@@ -142,6 +144,33 @@ export function CreatureForm({ creature, usage }: { creature: Creature | null; u
                 />
                 <CategoryChip category={cat} />
                 <Stars category={cat} size={16} />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-2 px-1 text-sm font-medium text-on-surface-variant">Tipo de animal</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {GROUPS.map((g) => (
+              <label
+                key={g}
+                className={cx(
+                  "flex min-h-16 cursor-pointer flex-col justify-center rounded-2xl border px-3 py-2",
+                  "has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-primary",
+                  group === g ? "border-2 border-primary bg-primary/5" : "border-outline-variant",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="group"
+                  value={g}
+                  checked={group === g}
+                  onChange={() => setGroup(g)}
+                  className="sr-only"
+                />
+                <span className="font-medium leading-tight">{GROUP_LABEL[g]}</span>
+                <span className="text-sm leading-snug text-on-surface-variant">{GROUP_HINT[g]}</span>
               </label>
             ))}
           </div>

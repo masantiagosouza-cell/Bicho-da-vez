@@ -32,7 +32,11 @@ export function Sheet({
       ref={ref}
       className="sheet"
       aria-labelledby={labelledBy}
-      onClose={onClose}
+      // Só o fechamento deste <dialog>: no React, o "close" de um diálogo aberto
+      // dentro dele (ex.: a foto em tela cheia) também chega aqui.
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}

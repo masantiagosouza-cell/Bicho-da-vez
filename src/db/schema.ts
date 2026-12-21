@@ -18,6 +18,8 @@ const bytea = customType<{ data: Buffer }>({
 
 /** Categoria da criatura no catálogo. */
 export const categoryEnum = pgEnum("category", ["comum", "possivel", "rara"]);
+/** Tipo de animal, para agrupar a lista de bichos. */
+export const creatureGroupEnum = pgEnum("creature_group", ["peixe", "raia", "molusco", "crustaceo", "tartaruga", "outro"]);
 /** Espaço de carta dentro de um mergulho. Os pontos saem do espaço (1, 2, 3). */
 /** Lugar da carta no mergulho: 3 comuns, 2 possíveis e 1 rara. Os primeiros nomes vêm da versão de 3 cartas. */
 export const slotEnum = pgEnum("slot", ["comum", "possivel", "rara", "comum2", "comum3", "possivel2"]);
@@ -33,6 +35,7 @@ export const creatures = pgTable("creature", {
   commonName: text("common_name").notNull(),
   scientificName: text("scientific_name"),
   category: categoryEnum("category").notNull(),
+  group: creatureGroupEnum("group").notNull().default("peixe"),
   /** "Sobre o bicho": texto curto da carta impressa (coluna antiga "tip"). */
   tip: text("tip"),
   active: boolean("active").notNull().default(true),
@@ -175,6 +178,7 @@ export const activity = pgTable(
 );
 
 export type Category = (typeof categoryEnum.enumValues)[number];
+export type CreatureGroup = (typeof creatureGroupEnum.enumValues)[number];
 export type Slot = (typeof slotEnum.enumValues)[number];
 export type TripMode = (typeof tripModeEnum.enumValues)[number];
 export type Creature = typeof creatures.$inferSelect;

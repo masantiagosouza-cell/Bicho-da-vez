@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireMaster } from "@/lib/auth";
 import { listCreatures } from "@/lib/data";
 import { APP_NAME } from "@/lib/config";
-import { CATEGORIES, CATEGORY_LABEL } from "@/lib/game";
+import { CATEGORIES, CATEGORY_LABEL, GROUP_LABEL } from "@/lib/game";
 import { BackLink, Page, Stars, buttonClass, cx } from "@/components/ui";
 import { CreaturePhoto } from "@/components/creature-photo";
 import { Plus } from "@/components/icons";
@@ -44,12 +44,13 @@ export default async function CatalogPage() {
                     href={`/master/catalogo/${c.id}`}
                     className={cx("flex items-center gap-4 px-4 py-3 hover:bg-on-surface/[0.03]", !c.active && "opacity-60")}
                   >
-                    <CreaturePhoto creature={c} label={false} className="size-14 shrink-0 rounded-xl" />
+                    <CreaturePhoto creature={c} label={false} width={240} className="size-14 shrink-0 rounded-xl" />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-lg leading-tight">{c.commonName}</span>
-                      {c.scientificName && (
-                        <span className="truncate italic text-on-surface-variant">{c.scientificName}</span>
-                      )}
+                      <span className="truncate text-on-surface-variant">
+                        {GROUP_LABEL[c.group]}
+                        {c.scientificName && <span className="italic"> · {c.scientificName}</span>}
+                      </span>
                     </span>
                     {!c.active && (
                       <span className="rounded-lg bg-surface-container-high px-2 py-0.5 text-sm text-on-surface-variant">

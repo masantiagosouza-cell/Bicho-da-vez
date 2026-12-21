@@ -5,11 +5,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { creaturePhotos, creatures, dives, diveSites, participants, staffSessions, trips, type Category, type Slot, type TripMode } from "@/db/schema";
+import { creaturePhotos, creatures, dives, diveSites, participants, staffSessions, trips, type Category, type CreatureGroup, type Slot, type TripMode } from "@/db/schema";
 import { STAFF_COOKIE, STAFF_NAME_COOKIE, deviceLabel, requireMaster } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { MASTER_COOKIE, masterToken } from "@/lib/master-token";
-import { CATEGORIES, CATEGORY_LABEL, SLOTS, SLOT_CATEGORY, cleanName, makeJoinCode, nameKey, shortName } from "@/lib/game";
+import { CATEGORIES, CATEGORY_LABEL, GROUPS, SLOTS, SLOT_CATEGORY, cleanName, makeJoinCode, nameKey, shortName } from "@/lib/game";
 import { diveSlotColumns, diveSlotIds } from "@/lib/dive-cards";
 import { avatarSeed } from "@/lib/avatar";
 import { newSessionToken } from "@/lib/participant";
@@ -250,6 +250,8 @@ export async function saveCreature(_prev: FormState, fd: FormData): Promise<Form
 
   if (!commonName) return { error: "Informe o nome comum." };
   if (!CATEGORIES.includes(category)) return { error: "Escolha a categoria." };
+  const group = String(fd.get("group") ?? "") as CreatureGroup;
+  if (!GROUPS.includes(group)) return { error: "Escolha o tipo de animal." };
   if (tip && tip.length > 220) return { error: "O texto “Sobre o bicho” deve ter no máximo 220 caracteres." };
 
   let photoData: { data: Buffer; mime: string; width: number; height: number } | null = null;
@@ -264,7 +266,7 @@ export async function saveCreature(_prev: FormState, fd: FormData): Promise<Form
     };
   }
 
-  const values = { commonName, scientificName, tip, category, active };
+  const values = { commonName, scientificName, tip, category, group, active };
   const creatureId = id
     ? (await db.update(creatures).set(values).where(eq(creatures.id, id)).returning({ id: creatures.id }))[0]?.id
     : (await db.insert(creatures).values(values).returning({ id: creatures.id }))[0].id;

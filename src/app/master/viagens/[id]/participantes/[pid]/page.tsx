@@ -8,7 +8,7 @@ import { participantCreatureMarks, participantMarks } from "@/lib/sightings";
 import { APP_NAME } from "@/lib/config";
 import { SLOT_CATEGORY } from "@/lib/game";
 import { masterToggleCreature, masterToggleSighting } from "@/app/master/actions";
-import { CreatureChecklist } from "@/components/creature-checklist";
+import { CreatureBrowser } from "@/components/creature-browser";
 import { Avatar } from "@/components/avatar";
 import { DiveCard } from "@/components/dive-card";
 import { BackLink, Page } from "@/components/ui";
@@ -58,12 +58,11 @@ export default async function ParticipantPage(props: PageProps<"/master/viagens/
         {locked ? "Viagem encerrada: reabra para alterar." : "Marque aqui por quem está sem celular."}
       </p>
       {!byDive && (
-        <CreatureChecklist
-          compact
+        <CreatureBrowser
           creatures={creatures}
-          marked={new Set(creatureMarks)}
+          markedIds={creatureMarks}
           locked={locked}
-          toggle={(cid) => masterToggleCreature.bind(null, p.id, cid)}
+          toggle={masterToggleCreature.bind(null, p.id)}
         />
       )}
       {byDive && dives.length === 0 && <p className="mt-3 text-on-surface-variant">Nenhum mergulho ainda.</p>}

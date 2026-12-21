@@ -62,7 +62,7 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
 | Quando | O que fazer |
 |---|---|
 | Para testar | **Catálogo → Criar viagem de demonstração**: viagem toda, com 9 participantes fictícios. Entre pelo QR para jogar junto. Depois, **Excluir viagem** no painel. |
-| Uma vez | **Catálogo:** toque em cada criatura e envie sua foto. Revise os nomes científicos e o texto "Sobre o bicho". |
+| Uma vez | **Catálogo:** toque em cada criatura e envie sua foto. Revise os nomes científicos, o **tipo de animal** (peixe, raia, molusco…) e o texto "Sobre o bicho". |
 | Entrar no painel | Em `/master`, digite **seu nome** e a senha. O nome fica registrado em tudo o que você fizer. |
 | Quem fez o quê? | **Viagens → Atividade**: quem está conectado (nome, aparelho, último acesso) e as ações recentes. No painel de cada viagem, **Atividade recente** mostra só as daquela viagem. |
 | Antes da viagem | **Viagens → Nova viagem:** digite o nome (ex.: "Angra · Janeiro") e escolha **Viagem toda** ou **Por mergulho**. |
@@ -80,6 +80,10 @@ gratuitos. O plano Hobby da Vercel é para uso pessoal e não comercial.
   empatados dividem a posição (e o degrau do pódio) e todos vencem.
 - Os participantes não precisam recarregar a tela: as cartas novas e o ranking
   aparecem sozinhos em até ~15 segundos (ou na hora, ao voltar para o app).
+- No modo viagem toda, os bichos aparecem numa grade de fotos, separados por
+  tipo de animal, com busca, abas por categoria e o filtro "Só os que faltam".
+  Tocar na foto abre a ficha do bicho (foto inteira, descrição e "Visto?");
+  na ficha, "Tela cheia" amplia a foto com zoom de pinça.
 - Trocou de celular? O participante entra de novo com o mesmo nome e sobrenome
   (maiúsculas e acentos não importam) e os pontos voltam.
 - Uma criatura já usada em alguma viagem não pode ser excluída, só

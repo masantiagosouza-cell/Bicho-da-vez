@@ -3,9 +3,9 @@
 import { useOptimistic, useState, useTransition } from "react";
 import type { Category } from "@/db/schema";
 import { CreaturePhoto } from "./creature-photo";
-import { Sheet } from "./sheet";
+import { CreatureSheet } from "./creature-sheet";
 import { Expand } from "./icons";
-import { Button, CategoryChip, Stars, cx } from "./ui";
+import { CategoryChip, Stars, cx } from "./ui";
 
 export type CardCreature = {
   id: number;
@@ -58,30 +58,33 @@ export function DiveCard({
       )}
     >
       <div className="flex items-center gap-3">
+        {/* Toda a carta (menos o "Visto?") abre a ficha com a foto grande e a descrição. */}
         <button
           type="button"
           onClick={() => setDetails(true)}
-          aria-label={`Ampliar foto de ${creature.commonName}`}
-          className="relative shrink-0 rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          aria-label={`Ver ficha de ${creature.commonName}`}
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          <CreaturePhoto creature={creature} className="size-20 rounded-2xl" />
-          <span
-            className="pointer-events-none absolute bottom-1 right-1 flex size-6 items-center justify-center rounded-full bg-white/90 text-on-surface"
-            aria-hidden="true"
-          >
-            <Expand size={14} />
+          <span className="relative shrink-0">
+            <CreaturePhoto creature={creature} width={240} className="size-20 rounded-2xl" />
+            <span
+              className="pointer-events-none absolute bottom-1 right-1 flex size-6 items-center justify-center rounded-full bg-white/90 text-on-surface"
+              aria-hidden="true"
+            >
+              <Expand size={14} />
+            </span>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2">
+              <CategoryChip category={slot} />
+              <Stars category={slot} size={18} />
+            </span>
+            <span className="mt-1 block text-xl leading-tight">{creature.commonName}</span>
+            {creature.scientificName && (
+              <span className="block truncate text-[0.95rem] italic text-on-surface-variant">{creature.scientificName}</span>
+            )}
           </span>
         </button>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <CategoryChip category={slot} />
-            <Stars category={slot} size={18} />
-          </div>
-          <h3 className="mt-1 text-xl leading-tight">{creature.commonName}</h3>
-          {creature.scientificName && (
-            <p className="truncate text-[0.95rem] italic text-on-surface-variant">{creature.scientificName}</p>
-          )}
-        </div>
         <button
           type="button"
           onClick={toggle}
@@ -98,36 +101,23 @@ export function DiveCard({
           {optimisticSeen ? "Visto!" : "Visto?"}
         </button>
       </div>
-      {error && (
+      {error && !details && (
         <p role="alert" className="mt-2 px-1 text-sm text-error">
           {error}
         </p>
       )}
-      <Sheet
-        open={details}
-        onClose={() => setDetails(false)}
-        title={creature.commonName}
-        labelledBy={`det-${slot}-${creature.id}`}
-      >
-        <div className="-mx-6 -mt-1 min-h-0 flex-1 overflow-y-auto px-6">
-          {creature.scientificName && <p className="italic text-on-surface-variant">{creature.scientificName}</p>}
-          <div className="relative mt-3">
-            <CreaturePhoto creature={creature} className="aspect-[4/3] w-full rounded-2xl" />
-            <span className="absolute left-3 top-3">
-              <CategoryChip category={slot} />
-            </span>
-            <span className="absolute right-3 top-3 rounded-full bg-white px-2 py-1">
-              <Stars category={slot} size={18} />
-            </span>
-          </div>
-          {creature.tip && <p className="mt-4 text-lg leading-relaxed">{creature.tip}</p>}
-        </div>
-        <div className="mt-4 flex justify-end">
-          <Button variant="tonal" onClick={() => setDetails(false)}>
-            Fechar
-          </Button>
-        </div>
-      </Sheet>
+      {details && (
+        <CreatureSheet
+          items={[{ ...creature, category: slot }]}
+          index={0}
+          onIndexChange={() => {}}
+          onClose={() => setDetails(false)}
+          isSeen={() => optimisticSeen}
+          onToggle={() => toggle()}
+          locked={locked}
+          error={error}
+        />
+      )}
     </li>
   );
 }

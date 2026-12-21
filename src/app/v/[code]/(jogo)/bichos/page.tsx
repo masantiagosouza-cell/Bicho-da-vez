@@ -6,7 +6,7 @@ import { listTripCreatures } from "@/lib/data";
 import { participantCreatureMarks } from "@/lib/sightings";
 import { requireParticipant } from "@/lib/participant";
 import { AutoRefresh } from "@/components/auto-refresh";
-import { CreatureChecklist } from "@/components/creature-checklist";
+import { CreatureBrowser } from "@/components/creature-browser";
 import { StarFilled, Users } from "@/components/icons";
 import { toggleCreature } from "../../../actions";
 
@@ -55,7 +55,7 @@ export default async function CreaturesPage(props: PageProps<"/v/[code]/bichos">
       ) : (
         <>
           <p className="mt-2 text-on-surface-variant">
-            Todos valem a viagem inteira. Marque cada bicho uma vez, no mergulho em que vocês viram.
+            Todos valem a viagem inteira. Toque na foto para ver a ficha do bicho.
           </p>
           <p className="mt-4 flex items-center gap-4 rounded-2xl bg-surface-container px-5 py-4 text-on-surface-variant">
             <Users size={28} className="shrink-0 text-primary" />
@@ -69,12 +69,14 @@ export default async function CreaturesPage(props: PageProps<"/v/[code]/bichos">
           O catálogo ainda está vazio. Avise o staff.
         </p>
       ) : (
-        <CreatureChecklist
-          creatures={creatures}
-          marked={marked}
-          locked={locked}
-          toggle={(id) => toggleCreature.bind(null, trip.joinCode, id)}
-        />
+        <div className="mt-3">
+          <CreatureBrowser
+            creatures={creatures}
+            markedIds={marks}
+            locked={locked}
+            toggle={toggleCreature.bind(null, trip.joinCode)}
+          />
+        </div>
       )}
 
       <p className="mt-6 text-center text-on-surface-variant">

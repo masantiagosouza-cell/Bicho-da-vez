@@ -1,4 +1,4 @@
-import type { Category, Slot, TripMode } from "@/db/schema";
+import type { Category, CreatureGroup, Slot, TripMode } from "@/db/schema";
 
 export const CATEGORIES: Category[] = ["comum", "possivel", "rara"];
 
@@ -6,6 +6,28 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   comum: "Comum",
   possivel: "Possível",
   rara: "Raro",
+};
+
+/** Tipos de animal, na ordem em que aparecem na lista de bichos. */
+export const GROUPS: CreatureGroup[] = ["peixe", "raia", "molusco", "crustaceo", "tartaruga", "outro"];
+
+export const GROUP_LABEL: Record<CreatureGroup, string> = {
+  peixe: "Peixes",
+  raia: "Raias e tubarões",
+  molusco: "Moluscos",
+  crustaceo: "Crustáceos",
+  tartaruga: "Tartarugas",
+  outro: "Outros invertebrados",
+};
+
+/** Exemplos para ajudar o staff a classificar no catálogo. */
+export const GROUP_HINT: Record<CreatureGroup, string> = {
+  peixe: "frade, salema, cavalo-marinho, moreia",
+  raia: "raias, cações",
+  molusco: "polvo, lula, nudibrânquio",
+  crustaceo: "caranguejo, lagosta, camarão",
+  tartaruga: "tartaruga-verde, de pente",
+  outro: "estrela, ouriço, pepino-do-mar, verme, coral",
 };
 
 /** "3 comuns", "2 possíveis", "7 raros". */

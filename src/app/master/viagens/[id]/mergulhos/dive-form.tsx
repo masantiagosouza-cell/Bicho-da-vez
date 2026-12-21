@@ -143,7 +143,7 @@ export function DiveForm({ data }: { data: DiveEditorData }) {
                   className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-on-surface/[0.03]"
                 >
                   {c ? (
-                    <CreaturePhoto creature={c} label={false} className="size-16 shrink-0 rounded-2xl" />
+                    <CreaturePhoto creature={c} label={false} width={240} className="size-16 shrink-0 rounded-2xl" />
                   ) : (
                     <span
                       className={cx(
@@ -249,7 +249,7 @@ function PickCardSheet({
                   : "cursor-pointer hover:bg-on-surface/[0.03]",
             )}
           >
-            <CreaturePhoto creature={c} label={false} className="size-16 shrink-0 rounded-xl" />
+            <CreaturePhoto creature={c} label={false} width={240} className="size-16 shrink-0 rounded-xl" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-lg leading-tight">{c.commonName}</span>
               {c.scientificName && <span className="italic text-on-surface-variant">{c.scientificName}</span>}
